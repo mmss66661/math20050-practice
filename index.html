@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="重庆大学 MATH20050 复变函数与积分变换刷题站。练习章节真题、两套期末卷，复盘错题。">
+  <title>复变刷题 · MATH20050</title>
+  <link rel="icon" href="./favicon.png" type="image/png">
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./vendor/katex/katex.min.js"></script>
+  <script defer src="./questions.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到内容</a>
+  <header class="site-header">
+    <div class="header-inner shell">
+      <a class="brand" href="#home"><span class="brand-icon" aria-hidden="true">∮</span><span>复变刷题 <small>MATH20050</small></span></a>
+      <nav aria-label="主要导航">
+        <a href="#home" data-nav="home">练习大厅</a>
+        <a href="#papers" data-nav="papers">期末试卷</a>
+        <a href="#mistakes" data-nav="mistakes">错题本 <span id="mistake-count" hidden></span></a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell" tabindex="-1"></main>
+  <footer class="shell footer"><span>复变函数与积分变换 · 重庆大学 MATH20050</span><span>进度保存在当前浏览器</span></footer>
+  <dialog id="confirm-dialog">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-detail"></p>
+      <div class="button-row"><button value="cancel" class="btn secondary" autofocus>返回</button><button value="confirm" class="btn primary" id="confirm-action">确认</button></div>
+    </form>
+  </dialog>
+  <noscript>刷题功能需要启用 JavaScript。</noscript>
+</body>
+</html>
