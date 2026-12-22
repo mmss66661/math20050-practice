@@ -152,3 +152,36 @@ dialog .button-row{justify-content:flex-end}
   .footer{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.paper-source{display:block;margin-top:3px}
+.bank-filters{margin-bottom:14px}
+.bank-search{display:flex;align-items:end;gap:10px;margin-bottom:12px}
+.bank-search .filter-field{flex:1}
+.filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.filter-field{display:grid;gap:4px;color:var(--muted);font-size:.8rem;font-weight:700}
+.filter-field input,.filter-field select{width:100%;min-height:41px;padding:8px 10px;color:var(--ink);border:1px solid var(--border);border-radius:8px;background:#fbfaff;font-size:.88rem;font-weight:500}
+.bank-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-block:15px}
+.bank-summary strong{color:var(--purple-dark)}
+.bank-rows{display:grid;gap:8px}
+.bank-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:15px;padding:12px 15px}
+.bank-row-actions,.bank-labels{display:flex;align-items:center;column-gap:8px;row-gap:5px;flex-wrap:wrap}
+.bank-row-actions{justify-content:flex-end}
+.bank-labels .muted{font-size:.75rem}
+.bank-stem{font-size:.94rem;line-height:1.75;margin-top:4px}
+.bank-status{font-size:.75rem;color:var(--muted);white-space:nowrap}
+.bank-status.solved{color:var(--green)}
+.bank-status.missed{color:var(--red)}
+.bank-pages{display:flex;justify-content:center;align-items:center;gap:11px;margin-top:16px}
+.favorite{display:grid;place-items:center;width:37px;height:37px;padding:0;border:1px solid var(--border);border-radius:9px;color:var(--purple-dark);background:white;font-size:1.26rem;line-height:1}
+.favorite:hover{background:var(--lavender)}
+.favorite.marked{color:#835300;background:#fff4db;border-color:#f0dcae}
+.question-meta .favorite{margin-left:auto;margin-top:-2px}
+.navigator .nav-grid{max-height:360px;overflow:auto;padding:3px}
+@media(max-width:650px){
+  .filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bank-row{grid-template-columns:1fr;gap:5px}
+  .bank-row-actions{justify-content:flex-start}
+  .bank-row-actions .btn{min-height:36px}
+  .bank-summary .btn{min-height:38px;padding:7px 9px}
+  .bank-summary{flex-wrap:wrap}
+}

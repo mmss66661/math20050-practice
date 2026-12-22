@@ -7,7 +7,11 @@ const chapters = Object.fromEntries(BANK.chapters.map(chapter => [chapter.id, ch
 const papers = Object.fromEntries(BANK.papers.map(paper => [paper.id, paper]));
 const letters = 'ABCD';
 const storageKey = 'math20050-practice:v1';
-const examDuration = 120 * 60 * 1000;
+const examMinutes = 120;
+const bankPageSize = 12;
+const defaultFilters = { query: '', chapter: '', paper: '', type: '', status: '' };
+const bankFilters = { ...defaultFilters };
+let bankPage = 0;
 let state = loadState();
 let selected = null;
 let revealed = false;
@@ -16,7 +20,7 @@ let clockId;
 let current = {};
 
 function loadState() {
-  const defaults = { results: {}, exams: {}, last: null, review: [] };
+  const defaults = { results: {}, exams: {}, last: null, review: [], queue: [], favorites: {} };
   try {
     return { ...defaults, ...JSON.parse(localStorage.getItem(storageKey)) };
   } catch {
@@ -63,6 +67,16 @@ function examQuestions(paper) {
   return BANK.questions.filter(question => question.paper === paper);
 }
 
+function questionSource(question) {
+  return question.source || papers[question.paper].name + ' · ' + question.number;
+}
+
+function paperSpec(paperId) {
+  const rows = examQuestions(paperId);
+  const total = rows.reduce((sum, question) => sum + question.points, 0);
+  return rows.length + ' 题 · ' + total + ' 分 · ' + examMinutes + ' 分钟';
+}
+
 function questionStatus(id) {
   return state.results[id]?.status;
 }
@@ -84,7 +98,8 @@ function setStatus(question, correct, answer) {
 function refreshNav() {
   const active = current.mode === 'exam' || current.mode === 'result' ? 'papers' :
     current.mode === 'mistakes' || current.scope === 'review' ? 'mistakes' :
-      current.mode === 'papers' ? 'papers' : 'home';
+      current.mode === 'papers' ? 'papers' :
+        current.mode === 'bank' || current.scope === 'queue' ? 'bank' : 'home';
   document.querySelectorAll('[data-nav]').forEach(link => {
     if (link.dataset.nav === active) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -176,12 +191,13 @@ function renderHome() {
   }).join('');
   const paperCards = BANK.papers.map(paper =>
     '<a class="paper-card" href="#papers/' + paper.id + '"><span><strong>' + paper.name +
-    '</strong><small>21 题 · 100 分 · 120 分钟</small></span><span class="arrow" aria-hidden="true">›</span></a>'
+    '</strong><small>' + paperSpec(paper.id) + '</small></span><span class="arrow" aria-hidden="true">›</span></a>'
   ).join('');
   main.innerHTML = '<section class="hero"><div class="hero-copy"><div class="hero-label">重庆大学　/　MATH20050</div>' +
-    '<h1>复变函数与积分变换</h1><p>用两套期末真题按章练习，或开启 120 分钟整卷模拟。</p><div class="button-row">' +
+    '<h1>复变函数与积分变换</h1><p>' + BANK.questions.length +
+    ' 道真题，覆盖 ' + BANK.papers.length + ' 套期末卷和历年选练。按章刷题，或计时做一整卷。</p><div class="button-row">' +
     link(remembered ? '继续刷题　→' : '开始刷题　→', start, 'primary') +
-    link('选一套期末卷', 'papers') + '</div></div>' +
+    link('浏览题库', 'bank') + '</div></div>' +
     '<canvas class="hero-figure" width="840" height="560" role="img" aria-label="单位圆上复数的极坐标表示"></canvas></section>' +
     '<div class="dashboard"><section><div class="section-title"><h2>按章节练习</h2><span>' +
     BANK.questions.length + ' 道真题</span></div><div class="chapter-list">' + chapterCards +
@@ -202,12 +218,14 @@ function renderPapers(focus) {
     '<div class="paper-grid">' + items.map(paper => {
       const exam = state.exams[paper.id];
       const answered = exam ? examQuestions(paper.id).filter(question => hasAnswer(exam, question)).length : 0;
-      const info = exam?.submitted ? '已交卷 · ' + answered + ' / 21 已答' : exam ? '作答中 · ' + answered + ' / 21 已答' : '21 题 · 100 分 · 120 分钟';
+      const progress = answered + ' / ' + examQuestions(paper.id).length + ' 已答';
+      const info = exam ? (exam.submitted ? '已交卷 · ' : '作答中 · ') + progress : paperSpec(paper.id);
+      const source = paper.source ? '<small class="paper-source">' + paper.source + '</small>' : '';
       const action = exam?.submitted ? link('查看成绩', 'result/' + paper.id, 'primary') :
         exam ? link('继续模拟', 'exam/' + paper.id + '/' + (exam.last || ''), 'primary') :
           button('开始模拟', 'start-exam', paper.id, 'primary');
       return '<article class="paper-card"><div class="eyebrow">' + paper.subtitle + '</div><h2>' +
-        paper.name + '</h2><small>' + info + '</small><div class="paper-actions">' + action +
+        paper.name + '</h2><small>' + info + '</small>' + source + '<div class="paper-actions">' + action +
         link('逐题练习', 'practice/paper-' + paper.id) + '</div></article>';
     }).join('') + '</div></section>';
 }
@@ -222,11 +240,94 @@ function renderMistakes() {
   }
   main.innerHTML = heading + button('重练 ' + list.length + ' 道错题', 'start-review', '', 'primary') +
     '<div class="mistake-list">' + list.map(q => '<article class="card mistake-row"><div><h3>' +
-      chapters[q.chapter].name + '</h3><p>' + papers[q.paper].name + ' · ' + q.number + ' · ' + q.type + '</p></div>' +
+      chapters[q.chapter].name + '</h3><p>' + esc(questionSource(q)) + ' · ' + q.type + '</p></div>' +
       button('重做', 'start-review', q.id) + '</article>').join('') + '</div>';
 }
 
+function filterSelect(key, label, choices) {
+  return '<label class="filter-field">' + label + '<select data-filter="' + key + '">' +
+    choices.map(([value, text]) => '<option value="' + esc(value) + '"' +
+      (bankFilters[key] === value ? ' selected' : '') + '>' + esc(text) + '</option>').join('') + '</select></label>';
+}
+
+function filteredQuestions() {
+  const words = bankFilters.query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+  return BANK.questions.filter(q => {
+    const status = questionStatus(q.id) || 'new';
+    if (bankFilters.chapter && q.chapter !== bankFilters.chapter) return false;
+    if (bankFilters.paper && q.paper !== bankFilters.paper) return false;
+    if (bankFilters.type && q.type !== bankFilters.type) return false;
+    if (bankFilters.status === 'favorites' && !state.favorites[q.id]) return false;
+    if (bankFilters.status && bankFilters.status !== 'favorites' && status !== bankFilters.status) return false;
+    if (!words.length) return true;
+    const haystack = [q.stem, q.number, questionSource(q), chapters[q.chapter].name, q.type].join(' ').toLocaleLowerCase();
+    return words.every(word => haystack.includes(word));
+  });
+}
+
+function favoriteButton(q) {
+  const marked = !!state.favorites[q.id];
+  return '<button type="button" class="favorite' + (marked ? ' marked' : '') +
+    '" data-action="favorite" data-value="' + q.id + '" aria-pressed="' + marked +
+    '" aria-label="' + (marked ? '取消收藏' : '收藏此题') + '" title="' + (marked ? '取消收藏' : '收藏此题') + '">' +
+    (marked ? '★' : '☆') + '</button>';
+}
+
+function renderBankList() {
+  const list = filteredQuestions();
+  const count = list.length;
+  const totalPages = Math.max(1, Math.ceil(count / bankPageSize));
+  bankPage = Math.min(bankPage, totalPages - 1);
+  const excerpt = list.slice(bankPage * bankPageSize, (bankPage + 1) * bankPageSize);
+  const summary = '<div class="bank-summary"><p role="status">找到 <strong>' + count + '</strong> 道题</p><div class="button-row">' +
+    button('顺序刷题', 'start-bank', 'ordered', 'primary', !count) +
+    button('随机刷题', 'start-bank', 'shuffle', 'secondary', !count) + '</div></div>';
+  const rows = excerpt.map(q => {
+    const status = questionStatus(q.id);
+    const flag = status === 'solved' ? '已掌握' : status === 'missed' ? '待重做' : '未练';
+    return '<article class="card bank-row"><div><div class="bank-labels"><span class="tag">' + q.type +
+      '</span><span class="muted">' + esc(questionSource(q)) + '　·　' + chapters[q.chapter].name +
+      '</span><span class="bank-status ' + (status || '') + '">' + flag + '</span></div>' +
+      '<div class="bank-stem math-scroll">' + math(q.stem) + '</div></div><div class="bank-row-actions">' +
+      favoriteButton(q) + button('练习', 'start-bank', q.id) + '</div></article>';
+  }).join('');
+  const paging = totalPages < 2 ? '' : '<div class="bank-pages">' +
+    button('← 上一页', 'bank-page', '-1', 'secondary', bankPage === 0) +
+    '<span>第 ' + (bankPage + 1) + ' / ' + totalPages + ' 页</span>' +
+    button('下一页 →', 'bank-page', '1', 'secondary', bankPage === totalPages - 1) + '</div>';
+  document.querySelector('#bank-list').innerHTML = summary + (count ? '<div class="bank-rows">' + rows + '</div>' + paging :
+    '<div class="card empty"><h2>没有匹配的题目</h2><p class="muted">换个关键词，或清空筛选再试。</p></div>');
+}
+
+function renderBank() {
+  main.innerHTML = '<div class="page-heading"><h1>题库</h1><p>从历年卷中挑出你想练的题，再顺序或随机作答。</p></div>' +
+    '<section class="card bank-filters" aria-label="题库筛选"><div class="bank-search"><label class="filter-field">搜索题目' +
+    '<input type="search" data-filter="query" placeholder="例如 洛朗、留数、2021" value="' + esc(bankFilters.query) + '">' +
+    '</label>' + button('清空筛选', 'clear-bank', '', 'subtle') + '</div><div class="filter-grid">' +
+    filterSelect('paper', '试卷', [['','全部试卷'], ...BANK.papers.map(p => [p.id,p.name]), ['old','历年选练']]) +
+    filterSelect('chapter', '章节', [['','全部章节'], ...BANK.chapters.map(ch => [ch.id,ch.name])]) +
+    filterSelect('type', '题型', [['','全部题型'], ['选择题','选择题'], ['填空题','填空题'], ['大题','大题']]) +
+    filterSelect('status', '练习状态', [['','全部状态'], ['new','未练'], ['solved','已掌握'], ['missed','待重做'], ['favorites','已收藏']]) +
+    '</div></section><section id="bank-list" aria-label="筛选结果"></section>';
+  renderBankList();
+}
+
+function startBank(order) {
+  const ids = filteredQuestions().map(q => q.id);
+  if (!ids.length) return;
+  if (order === 'shuffle') {
+    for (let j = ids.length - 1; j > 0; j--) {
+      const k = Math.floor(Math.random() * (j + 1));
+      [ids[j], ids[k]] = [ids[k], ids[j]];
+    }
+  }
+  state.queue = ids;
+  saveState();
+  go('practice/queue/' + (ids.includes(order) ? order : ids[0]));
+}
+
 function practiceQuestions(scope) {
+  if (scope === 'queue') return state.queue.map(id => byId[id]).filter(Boolean);
   if (scope === 'review') return state.review.map(id => byId[id]).filter(Boolean);
   if (scope === 'all') return BANK.questions;
   if (scope.startsWith('paper-')) return examQuestions(scope.slice(6));
@@ -236,6 +337,7 @@ function practiceQuestions(scope) {
 function practiceTitle(scope) {
   if (scope === 'all') return '全部真题';
   if (scope === 'review') return '重练错题';
+  if (scope === 'queue') return '题库选练';
   if (scope.startsWith('paper-')) return papers[scope.slice(6)].name + ' · 逐题练习';
   return chapters[scope].name;
 }
@@ -297,11 +399,12 @@ function showQuestion(list, q, title, exam) {
       esc(exam.answers[q.id] ?? '') + '</textarea>' +
       (!exam.submitted ? '<div class="button-row">' + button(exam.onPaper[q.id] ? '取消纸上作答标记' : '标记纸上已答', 'on-paper') + '</div>' : '');
   }
-  const tag = '<span class="tag">' + q.type + '</span><span class="tag neutral">' + papers[q.paper].name +
-    ' · ' + q.number + (exam ? ' · ' + q.points + ' 分' : '') + '</span>';
+  const tag = '<span class="tag">' + q.type + '</span><span class="tag neutral">' + esc(questionSource(q)) +
+    (exam ? ' · ' + q.points + ' 分' : '') + '</span>' + (!exam || exam.submitted ? favoriteButton(q) : '');
   const topAction = exam ? exam.submitted ? link('返回成绩', 'result/' + q.paper) :
     '<span class="timer" id="timer" aria-label="模拟剩余时间"></span>' + button('交卷', 'submit', '', 'primary') :
-    link(current.scope === 'review' ? '返回错题本' : '返回大厅', current.scope === 'review' ? 'mistakes' : 'home');
+    link(current.scope === 'review' ? '返回错题本' : current.scope === 'queue' ? '返回题库' : '返回大厅',
+      current.scope === 'review' ? 'mistakes' : current.scope === 'queue' ? 'bank' : 'home');
   let primaryAction = '';
   if (!exam && !showSolution) primaryAction = q.options.length ?
     button('提交答案', 'grade-choice', '', 'primary', selected === null) : button('查看解析', 'reveal', '', 'primary');
@@ -310,7 +413,7 @@ function showQuestion(list, q, title, exam) {
     button('会做 · ' + (exam ? q.points + ' 分' : '已掌握'), 'grade-written', 'yes', status === 'solved' ? 'primary' : 'secondary') +
     button('再练 · ' + (exam ? '0 分' : '加入错题本'), 'grade-written', 'no', status === 'missed' ? 'primary' : 'secondary');
   const next = index < list.length - 1 ? button('下一题 →', 'jump', list[index + 1].id) :
-    exam && !exam.submitted ? '' : link('完成练习', exam ? 'result/' + q.paper : current.scope === 'review' ? 'mistakes' : 'home');
+    exam && !exam.submitted ? '' : link('完成练习', exam ? 'result/' + q.paper : current.scope === 'review' ? 'mistakes' : current.scope === 'queue' ? 'bank' : 'home');
   main.innerHTML = '<div class="session-head"><div><div class="eyebrow">' + (exam ? exam.submitted ? '交卷后自评' : '限时模拟' : '逐题练习') +
     '　·　第 ' + (index + 1) + ' / ' + list.length + ' 题</div><h1>' + title + '</h1></div><div class="button-row">' +
     topAction + '</div></div><div class="practice-layout"><article class="card question-card">' +
@@ -380,7 +483,7 @@ function submitExam(id) {
 function tick(id) {
   const node = document.querySelector('#timer');
   if (!node) return;
-  const rest = Math.max(0, Math.ceil((state.exams[id].startedAt + examDuration - Date.now()) / 1000));
+  const rest = Math.max(0, Math.ceil((state.exams[id].startedAt + examMinutes * 60 * 1000 - Date.now()) / 1000));
   if (!rest) {
     submitExam(id);
     return;
@@ -405,6 +508,9 @@ function render(moveFocus = true) {
   }
   current = { mode, scope };
   switch (mode) {
+    case 'bank':
+      renderBank();
+      break;
     case 'papers':
       renderPapers(papers[scope] ? scope : '');
       break;
@@ -414,8 +520,13 @@ function render(moveFocus = true) {
     case 'practice': {
       const list = practiceQuestions(scope);
       if (!list.length) {
-        current.mode = 'mistakes';
-        renderMistakes();
+        if (scope === 'review') {
+          current.mode = 'mistakes';
+          renderMistakes();
+        } else {
+          current.mode = 'bank';
+          renderBank();
+        }
         break;
       }
       const q = list.find(item => item.id === id) || list.find(item => !questionStatus(item.id)) || list[0];
@@ -474,6 +585,12 @@ dialog.addEventListener('close', () => {
 });
 
 main.addEventListener('input', event => {
+  if (event.target.dataset.filter === 'query') {
+    bankFilters.query = event.target.value;
+    bankPage = 0;
+    renderBankList();
+    return;
+  }
   const id = event.target.dataset.answer;
   if (!id || current.mode !== 'exam') return;
   state.exams[current.scope].answers[id] = event.target.value;
@@ -488,6 +605,14 @@ main.addEventListener('input', event => {
   main.querySelector('.navigator .section-title span').textContent = count + ' / ' + current.list.length;
 });
 
+main.addEventListener('change', event => {
+  const field = event.target.dataset.filter;
+  if (!field || event.target.matches('input')) return;
+  bankFilters[field] = event.target.value;
+  bankPage = 0;
+  renderBankList();
+});
+
 main.addEventListener('click', event => {
   const trigger = event.target.closest('button[data-action]');
   if (!trigger) return;
@@ -495,6 +620,29 @@ main.addEventListener('click', event => {
   const q = current.q;
   const exam = current.mode === 'exam' ? state.exams[current.scope] : null;
   switch (action) {
+    case 'clear-bank':
+      Object.assign(bankFilters, defaultFilters);
+      bankPage = 0;
+      renderBank();
+      main.querySelector('input[type="search"]').focus();
+      break;
+    case 'bank-page':
+      bankPage = Math.max(0, bankPage + Number(value));
+      renderBankList();
+      document.querySelector('#bank-list').scrollIntoView({ block: 'start' });
+      break;
+    case 'start-bank':
+      startBank(value);
+      break;
+    case 'favorite':
+      if (state.favorites[value]) delete state.favorites[value];
+      else state.favorites[value] = true;
+      saveState();
+      if (current.mode === 'bank') {
+        renderBankList();
+        main.querySelector('[data-action="favorite"][data-value="' + value + '"]')?.focus({ preventScroll: true });
+      } else redraw(value, '[data-action="favorite"]');
+      break;
     case 'start-review': {
       const list = mistakes().map(question => question.id);
       if (value && list.includes(value)) {
@@ -507,7 +655,7 @@ main.addEventListener('click', event => {
       break;
     }
     case 'start-exam':
-      ask('开始 120 分钟模拟？', '倒计时会在离开页面时继续。时间用完会自动交卷。', '开始答题', () => startExam(value));
+      ask('开始 ' + examMinutes + ' 分钟模拟？', '倒计时会在离开页面时继续。时间用完会自动交卷。', '开始答题', () => startExam(value));
       break;
     case 'restart-exam':
       ask('重开这套模拟？', '当前卷的作答和得分将被替换，错题本和章节练习记录会保留。', '重开模拟', () => startExam(value));
