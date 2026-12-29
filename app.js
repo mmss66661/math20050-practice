@@ -5,9 +5,16 @@ const dialog = document.querySelector('#confirm-dialog');
 const byId = Object.fromEntries(BANK.questions.map(question => [question.id, question]));
 const chapters = Object.fromEntries(BANK.chapters.map(chapter => [chapter.id, chapter]));
 const papers = Object.fromEntries(BANK.papers.map(paper => [paper.id, paper]));
-const letters = 'ABCD';
-const storageKey = 'math20050-practice:v1';
-const examMinutes = 120;
+const letters = 'ABCDE';
+const site = {
+  title: '复变函数与积分变换',
+  course: 'MATH20050',
+  storageKey: 'math20050-practice:v1',
+  searchExample: '例如 洛朗、留数、2021',
+  paperInstructions: '模拟时先答题，交卷后统一看解析。填空、计算和证明题可以分题自评。',
+  ...globalThis.practiceSite,
+};
+const storageKey = site.storageKey;
 const bankPageSize = 12;
 const defaultFilters = { query: '', chapter: '', paper: '', type: '', status: '' };
 const bankFilters = { ...defaultFilters };
@@ -73,8 +80,21 @@ function questionSource(question) {
 
 function paperSpec(paperId) {
   const rows = examQuestions(paperId);
-  const total = rows.reduce((sum, question) => sum + question.points, 0);
-  return rows.length + ' 题 · ' + total + ' 分 · ' + examMinutes + ' 分钟';
+  return rows.length + ' 题 · ' + paperPoints(rows) + ' 分 · ' + paperMinutes(paperId) + ' 分钟';
+}
+
+function paperPoints(questions) {
+  return questions.reduce((sum, question) => sum + question.points, 0);
+}
+
+function paperMinutes(paperId) {
+  return papers[paperId].minutes ?? 120;
+}
+
+function choiceIsCorrect(question, answer) {
+  if (!Array.isArray(question.correct)) return answer === question.correct;
+  return Array.isArray(answer) && answer.length === question.correct.length &&
+    question.correct.every(index => answer.includes(index));
 }
 
 function questionStatus(id) {
@@ -193,12 +213,16 @@ function renderHome() {
     '<a class="paper-card" href="#papers/' + paper.id + '"><span><strong>' + paper.name +
     '</strong><small>' + paperSpec(paper.id) + '</small></span><span class="arrow" aria-hidden="true">›</span></a>'
   ).join('');
-  main.innerHTML = '<section class="hero"><div class="hero-copy"><div class="hero-label">重庆大学　/　MATH20050</div>' +
-    '<h1>复变函数与积分变换</h1><p>' + BANK.questions.length +
-    ' 道真题，覆盖 ' + BANK.papers.length + ' 套期末卷和历年选练。按章刷题，或计时做一整卷。</p><div class="button-row">' +
+  const figure = site.homeDescription ? '' :
+    '<canvas class="hero-figure" width="840" height="560" role="img" aria-label="单位圆上复数的极坐标表示"></canvas>';
+  const description = site.homeDescription || BANK.questions.length + ' 道真题，覆盖 ' +
+    BANK.papers.length + ' 套期末卷和历年选练。按章刷题，或计时做一整卷。';
+  main.innerHTML = '<section class="hero' + (figure ? '' : ' text-hero') +
+    '"><div class="hero-copy"><div class="hero-label">重庆大学　/　' + esc(site.course) + '</div>' +
+    '<h1>' + esc(site.title) + '</h1><p>' + esc(description) + '</p><div class="button-row">' +
     link(remembered ? '继续刷题　→' : '开始刷题　→', start, 'primary') +
     link('浏览题库', 'bank') + '</div></div>' +
-    '<canvas class="hero-figure" width="840" height="560" role="img" aria-label="单位圆上复数的极坐标表示"></canvas></section>' +
+    figure + '</section>' +
     '<div class="dashboard"><section><div class="section-title"><h2>按章节练习</h2><span>' +
     BANK.questions.length + ' 道真题</span></div><div class="chapter-list">' + chapterCards +
     '</div></section><aside class="card progress-card"><h2>练习进度</h2><div class="overall-line"><strong>' +
@@ -214,7 +238,7 @@ function renderHome() {
 function renderPapers(focus) {
   const items = focus ? [papers[focus]] : BANK.papers;
   main.innerHTML = '<section class="papers-page"><div class="page-heading"><h1>期末试卷</h1>' +
-    '<p>模拟时先答题，交卷后统一看解析。填空、计算和证明题可以分题自评。</p></div>' +
+    '<p>' + esc(site.paperInstructions) + '</p></div>' +
     '<div class="paper-grid">' + items.map(paper => {
       const exam = state.exams[paper.id];
       const answered = exam ? examQuestions(paper.id).filter(question => hasAnswer(exam, question)).length : 0;
@@ -300,13 +324,15 @@ function renderBankList() {
 }
 
 function renderBank() {
+  const extraPapers = BANK.questions.some(q => q.paper === 'old') ? [['old','历年选练']] : [];
+  const types = [...new Set(BANK.questions.map(q => q.type))];
   main.innerHTML = '<div class="page-heading"><h1>题库</h1><p>从历年卷中挑出你想练的题，再顺序或随机作答。</p></div>' +
     '<section class="card bank-filters" aria-label="题库筛选"><div class="bank-search"><label class="filter-field">搜索题目' +
-    '<input type="search" data-filter="query" placeholder="例如 洛朗、留数、2021" value="' + esc(bankFilters.query) + '">' +
+    '<input type="search" data-filter="query" placeholder="' + esc(site.searchExample) + '" value="' + esc(bankFilters.query) + '">' +
     '</label>' + button('清空筛选', 'clear-bank', '', 'subtle') + '</div><div class="filter-grid">' +
-    filterSelect('paper', '试卷', [['','全部试卷'], ...BANK.papers.map(p => [p.id,p.name]), ['old','历年选练']]) +
+    filterSelect('paper', '试卷', [['','全部试卷'], ...BANK.papers.map(p => [p.id,p.name]), ...extraPapers]) +
     filterSelect('chapter', '章节', [['','全部章节'], ...BANK.chapters.map(ch => [ch.id,ch.name])]) +
-    filterSelect('type', '题型', [['','全部题型'], ['选择题','选择题'], ['填空题','填空题'], ['大题','大题']]) +
+    filterSelect('type', '题型', [['','全部题型'], ...types.map(type => [type, type])]) +
     filterSelect('status', '练习状态', [['','全部状态'], ['new','未练'], ['solved','已掌握'], ['missed','待重做'], ['favorites','已收藏']]) +
     '</div></section><section id="bank-list" aria-label="筛选结果"></section>';
   renderBankList();
@@ -346,7 +372,7 @@ function navigator(list, currentIndex, exam) {
   const statusFor = question => {
     if (!exam) return questionStatus(question.id) || '';
     if (!exam.submitted) return hasAnswer(exam, question) ? 'entered' : '';
-    if (question.options.length) return exam.answers[question.id] === question.correct ? 'solved' : 'missed';
+    if (question.options.length) return choiceIsCorrect(question, exam.answers[question.id]) ? 'solved' : 'missed';
     return exam.grades[question.id] === true ? 'solved' : exam.grades[question.id] === false ? 'missed' : 'entered';
   };
   const rated = list.filter(question => {
@@ -365,21 +391,29 @@ function navigator(list, currentIndex, exam) {
 }
 
 function optionsFor(q, answer, showSolution) {
-  return '<div class="option-list">' + q.options.map((option, index) => {
-    const style = showSolution && index === q.correct ? ' correct' :
-      showSolution && answer === index ? ' incorrect' : answer === index ? ' selected' : '';
+  const multiple = Array.isArray(q.correct);
+  const correct = multiple ? q.correct : [q.correct];
+  const chosen = multiple ? (answer || []) : [answer];
+  const instruction = multiple ? '<p class="choice-instruction">可选多项，点按已选选项可取消。</p>' : '';
+  return instruction + '<div class="option-list">' + q.options.map((option, index) => {
+    const active = chosen.includes(index);
+    const style = showSolution && correct.includes(index) ? ' correct' :
+      showSolution && active ? ' incorrect' : active ? ' selected' : '';
     return '<button class="option' + style + '" type="button" data-action="choose" data-value="' + index +
-      '" aria-pressed="' + (answer === index) + '"' + (showSolution ? ' disabled' : '') +
+      '" aria-pressed="' + active + '"' + (showSolution ? ' disabled' : '') +
       '><span class="option-letter">' + letters[index] + '</span><span>' + math(option) + '</span></button>';
   }).join('') + '</div>';
 }
 
 function solution(q, status = '') {
   const title = status === 'solved' ? '已掌握' : status === 'missed' ? '待重做' : '参考解析';
+  const correct = Array.isArray(q.correct) ? q.correct.map(index => letters[index]).join('、') : letters[q.correct];
+  const source = papers[q.paper]?.answerSource;
   return '<section class="answer-panel ' + (status === 'solved' ? 'good' : status === 'missed' ? 'bad' : '') +
-    '" aria-live="polite"><h3>' + title + (q.options.length ? ' · 答案 ' + letters[q.correct] : '') + '</h3>' +
+    '" aria-live="polite"><h3>' + title + (q.options.length ? ' · 答案 ' + correct : '') + '</h3>' +
+    (q.options.length && source ? '<p class="muted">' + esc(source) + '</p>' : '') +
     (q.detail ? '<p class="math-scroll">' + math(q.detail) + '</p>' : '') +
-    '<p class="math-scroll">' + math(q.answer) + '</p></section>';
+    (q.answer ? '<p class="math-scroll">' + math(q.answer) + '</p>' : '') + '</section>';
 }
 
 function showQuestion(list, q, title, exam) {
@@ -387,11 +421,14 @@ function showQuestion(list, q, title, exam) {
   current.q = q;
   const index = list.indexOf(q);
   const record = state.results[q.id];
-  const status = exam ? (q.options.length ? exam.answers[q.id] === q.correct ? 'solved' : 'missed' :
+  const status = exam ? (q.options.length ? choiceIsCorrect(q, exam.answers[q.id]) ? 'solved' : 'missed' :
     exam.grades[q.id] === true ? 'solved' : exam.grades[q.id] === false ? 'missed' : '') : record?.status;
   const answer = exam ? exam.answers[q.id] : selected;
   const showSolution = exam ? exam.submitted : revealed;
   const optionList = q.options.length ? optionsFor(q, answer, showSolution) : '';
+  const material = (q.material || []).map(item =>
+    '<section class="reading-material"><h2>' + esc(item.label) + '</h2><p>' + esc(item.body) + '</p></section>'
+  ).join('');
   let area = '';
   if (exam && !q.options.length) {
     area = '<label for="written" class="text-label">作答草稿</label><textarea id="written" data-answer="' + q.id + '"' +
@@ -400,24 +437,26 @@ function showQuestion(list, q, title, exam) {
       (!exam.submitted ? '<div class="button-row">' + button(exam.onPaper[q.id] ? '取消纸上作答标记' : '标记纸上已答', 'on-paper') + '</div>' : '');
   }
   const tag = '<span class="tag">' + q.type + '</span><span class="tag neutral">' + esc(questionSource(q)) +
-    (exam ? ' · ' + q.points + ' 分' : '') + '</span>' + (!exam || exam.submitted ? favoriteButton(q) : '');
+    (exam ? ' · ' + esc(q.scoreNote || q.points + ' 分') : '') + '</span>' + (!exam || exam.submitted ? favoriteButton(q) : '');
   const topAction = exam ? exam.submitted ? link('返回成绩', 'result/' + q.paper) :
     '<span class="timer" id="timer" aria-label="模拟剩余时间"></span>' + button('交卷', 'submit', '', 'primary') :
     link(current.scope === 'review' ? '返回错题本' : current.scope === 'queue' ? '返回题库' : '返回大厅',
       current.scope === 'review' ? 'mistakes' : current.scope === 'queue' ? 'bank' : 'home');
   let primaryAction = '';
   if (!exam && !showSolution) primaryAction = q.options.length ?
-    button('提交答案', 'grade-choice', '', 'primary', selected === null) : button('查看解析', 'reveal', '', 'primary');
+    button('提交答案', 'grade-choice', '', 'primary', !isChoiceAnswered(selected)) : button('查看解析', 'reveal', '', 'primary');
   if (!exam && showSolution && q.options.length) primaryAction = button('再答一次', 'retry-question');
-  if (showSolution && !q.options.length) primaryAction =
-    button('会做 · ' + (exam ? q.points + ' 分' : '已掌握'), 'grade-written', 'yes', status === 'solved' ? 'primary' : 'secondary') +
+  if (showSolution && !q.options.length && (!exam || q.points)) primaryAction =
+    button((exam && q.scoreNote ? '两问会做 · ' : '会做 · ') + (exam ? q.points + ' 分' : '已掌握'),
+      'grade-written', 'yes', status === 'solved' ? 'primary' : 'secondary') +
     button('再练 · ' + (exam ? '0 分' : '加入错题本'), 'grade-written', 'no', status === 'missed' ? 'primary' : 'secondary');
   const next = index < list.length - 1 ? button('下一题 →', 'jump', list[index + 1].id) :
     exam && !exam.submitted ? '' : link('完成练习', exam ? 'result/' + q.paper : current.scope === 'review' ? 'mistakes' : current.scope === 'queue' ? 'bank' : 'home');
   main.innerHTML = '<div class="session-head"><div><div class="eyebrow">' + (exam ? exam.submitted ? '交卷后自评' : '限时模拟' : '逐题练习') +
     '　·　第 ' + (index + 1) + ' / ' + list.length + ' 题</div><h1>' + title + '</h1></div><div class="button-row">' +
     topAction + '</div></div><div class="practice-layout"><article class="card question-card">' +
-    '<div class="question-meta">' + tag + '</div><div class="question-text math-scroll">' + math(q.stem) + '</div>' +
+    '<div class="question-meta">' + tag + '</div>' + material +
+    '<div class="question-text math-scroll">' + math(q.stem) + '</div>' +
     optionList + area + (showSolution ? solution(q, status) : '') + '<div class="question-footer"><div class="button-row">' +
     (index ? button('← 上一题', 'jump', list[index - 1].id, 'subtle') : '') + primaryAction +
     '</div><div class="button-row">' + next + '</div></div></article>' +
@@ -426,7 +465,15 @@ function showQuestion(list, q, title, exam) {
 
 function hasAnswer(exam, question) {
   const answer = exam.answers[question.id];
-  return question.options.length ? Number.isInteger(answer) : !!(answer?.trim() || exam.onPaper[question.id]);
+  return question.options.length ? isChoiceAnswered(answer) : !!(answer?.trim() || exam.onPaper[question.id]);
+}
+
+function isChoiceAnswered(answer) {
+  return Array.isArray(answer) ? answer.length > 0 : Number.isInteger(answer);
+}
+
+function needsWrittenGrade(exam, question) {
+  return !question.options.length && question.points > 0 && !(question.id in exam.grades);
 }
 
 function writeGrade(q, solved) {
@@ -442,9 +489,9 @@ function examScore(id) {
   let remaining = 0;
   for (const q of examQuestions(id)) {
     if (q.options.length) {
-      if (exam.answers[q.id] === q.correct) points += q.points;
+      if (choiceIsCorrect(q, exam.answers[q.id])) points += q.points;
     } else if (exam.grades[q.id] === true) points += q.points;
-    else if (exam.grades[q.id] !== false) remaining++;
+    else if (needsWrittenGrade(exam, q)) remaining++;
   }
   return { points, remaining };
 }
@@ -452,10 +499,11 @@ function examScore(id) {
 function renderResult(id) {
   const exam = state.exams[id];
   const result = examScore(id);
-  const firstPending = examQuestions(id).find(q => !q.options.length && !(q.id in exam.grades));
-  const startReview = firstPending?.id || examQuestions(id)[0].id;
+  const questions = examQuestions(id);
+  const firstPending = questions.find(q => needsWrittenGrade(exam, q));
+  const startReview = firstPending?.id || questions[0].id;
   main.innerHTML = '<section class="card result-summary result-card"><div class="eyebrow">模拟成绩</div><h1>' + papers[id].name +
-    '</h1><div class="result-score">' + result.points + ' / 100</div><p class="muted">' +
+    '</h1><div class="result-score">' + result.points + ' / ' + paperPoints(questions) + '</div><p class="muted">' +
     (result.remaining ? '当前已评得分 · 还有 ' + result.remaining + ' 道题待自评' : '全部题目已评分') +
     '</p><div class="button-row">' + link(result.remaining ? '开始自评' : '回看解析', 'exam/' + id + '/' + startReview, 'primary') +
     button('重开模拟', 'restart-exam', id) + link('返回试卷', 'papers', 'subtle') + '</div></section>';
@@ -474,7 +522,7 @@ function submitExam(id) {
   if (dialog.open) dialog.close('cancel');
   exam.submitted = true;
   examQuestions(id).filter(q => q.options.length).forEach(q => {
-    state.results[q.id] = { status: exam.answers[q.id] === q.correct ? 'solved' : 'missed', answer: exam.answers[q.id] };
+    state.results[q.id] = { status: choiceIsCorrect(q, exam.answers[q.id]) ? 'solved' : 'missed', answer: exam.answers[q.id] };
   });
   saveState();
   go('result/' + id);
@@ -483,7 +531,7 @@ function submitExam(id) {
 function tick(id) {
   const node = document.querySelector('#timer');
   if (!node) return;
-  const rest = Math.max(0, Math.ceil((state.exams[id].startedAt + examMinutes * 60 * 1000 - Date.now()) / 1000));
+  const rest = Math.max(0, Math.ceil((state.exams[id].startedAt + paperMinutes(id) * 60 * 1000 - Date.now()) / 1000));
   if (!rest) {
     submitExam(id);
     return;
@@ -655,7 +703,7 @@ main.addEventListener('click', event => {
       break;
     }
     case 'start-exam':
-      ask('开始 ' + examMinutes + ' 分钟模拟？', '倒计时会在离开页面时继续。时间用完会自动交卷。', '开始答题', () => startExam(value));
+      ask('开始 ' + paperMinutes(value) + ' 分钟模拟？', '倒计时会在离开页面时继续。时间用完会自动交卷。', '开始答题', () => startExam(value));
       break;
     case 'restart-exam':
       ask('重开这套模拟？', '当前卷的作答和得分将被替换，错题本和章节练习记录会保留。', '重开模拟', () => startExam(value));
@@ -670,22 +718,29 @@ main.addEventListener('click', event => {
     case 'jump':
       go(current.mode + '/' + current.scope + '/' + value);
       break;
-    case 'choose':
+    case 'choose': {
       if (exam?.submitted || revealed) return;
+      const index = Number(value);
+      let answer = index;
+      if (Array.isArray(q.correct)) {
+        const chosen = (exam ? exam.answers[q.id] : selected) || [];
+        answer = chosen.includes(index) ? chosen.filter(item => item !== index) : [...chosen, index];
+      }
       if (exam) {
-        exam.answers[q.id] = Number(value);
+        exam.answers[q.id] = answer;
         saveState();
-      } else selected = Number(value);
+      } else selected = answer;
       redraw(q.id, '[data-action="choose"][data-value="' + value + '"]');
       break;
+    }
     case 'on-paper':
       exam.onPaper[q.id] = !exam.onPaper[q.id];
       saveState();
       redraw(q.id, '[data-action="on-paper"]');
       break;
     case 'grade-choice':
-      if (selected === null) return;
-      setStatus(q, selected === q.correct, selected);
+      if (!isChoiceAnswered(selected)) return;
+      setStatus(q, choiceIsCorrect(q, selected), selected);
       revealed = true;
       redraw(q.id, '[data-action="retry-question"]');
       break;

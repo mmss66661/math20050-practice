@@ -25,6 +25,7 @@ small{font-size:.82em}
 nav{display:flex;align-items:center;gap:7px}
 nav a{display:flex;align-items:center;gap:6px;padding:8px 13px;border-radius:9px;color:var(--muted);font-size:.88rem;font-weight:650;white-space:nowrap}
 nav a:hover,nav a[aria-current=page]{background:var(--lavender);color:var(--purple-dark)}
+.course-link{box-shadow:inset 0 0 0 1px var(--border)}
 #mistake-count{background:#ded7fc;color:var(--purple-dark);font-size:.7rem;min-width:20px;height:20px;text-align:center;border-radius:10px}
 #main{min-height:65vh;padding-block:34px 52px;outline:none}
 .hero{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr minmax(240px,38%);min-height:268px;background:#eae6ff;border:1px solid #ded6ff;border-radius:26px}
@@ -34,6 +35,15 @@ nav a:hover,nav a[aria-current=page]{background:var(--lavender);color:var(--purp
 .hero p{max-width:500px;color:#514872}
 .hero .button-row{margin-top:23px}
 .hero-figure{width:100%;height:100%;min-height:240px}
+.text-hero{display:block;min-height:0}
+.mayuan .brand-icon{font:700 1.08rem/1 "Microsoft YaHei",sans-serif}
+.mayuan .text-hero{background:#e9f3ed;border-color:#d4e5da}
+.mayuan .hero p{color:#36564b}
+.mayuan .question-text,.reading-material p{white-space:pre-line}
+.reading-material{margin-bottom:16px;padding:13px 16px;background:#f5f7fa;border:1px solid var(--border);border-radius:10px}
+.reading-material h2{font-size:.9rem;margin-bottom:6px}
+.reading-material p{line-height:1.8;overflow-wrap:anywhere}
+.choice-instruction{margin-bottom:8px;color:var(--muted);font-size:.84rem}
 .button-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;border:1px solid transparent;border-radius:9px;padding:9px 15px;font-weight:750;font-size:.88rem;line-height:1.4;white-space:normal}
 .primary{background:var(--purple);color:white;box-shadow:0 4px 9px #513cc52a}
@@ -136,7 +146,7 @@ dialog .button-row{justify-content:flex-end}
 }
 @media(max-width:650px){
   .header-inner{flex-wrap:wrap;gap:7px;padding-block:10px 8px}
-  nav{gap:3px}nav a{padding:7px 9px;font-size:.82rem}
+  nav{gap:3px;flex-wrap:wrap}nav a{padding:7px 9px;font-size:.82rem}
   #main{padding-block:20px 34px}
   .hero{grid-template-columns:1fr}
   .hero-copy{padding:22px 20px}
