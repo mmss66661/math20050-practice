@@ -2,7 +2,12 @@
 
 const main = document.querySelector('#main');
 const dialog = document.querySelector('#confirm-dialog');
-const byId = Object.fromEntries(BANK.questions.map(question => [question.id, question]));
+const sprint = BANK.sprint;
+const sprintSets = sprint?.sets ?? [];
+const sprintQuestions = sprintSets.flatMap(set => set.questions);
+const sprintSetsById = Object.fromEntries(sprintSets.map(set => [set.id, set]));
+const allQuestions = [...BANK.questions, ...sprintQuestions];
+const byId = Object.fromEntries(allQuestions.map(question => [question.id, question]));
 const chapters = Object.fromEntries(BANK.chapters.map(chapter => [chapter.id, chapter]));
 const papers = Object.fromEntries(BANK.papers.map(paper => [paper.id, paper]));
 const frequentSections = BANK.frequentSections ?? [];
@@ -114,7 +119,7 @@ function questionStatus(id) {
 }
 
 function mistakes() {
-  return BANK.questions.filter(question => questionStatus(question.id) === 'missed');
+  return allQuestions.filter(question => questionStatus(question.id) === 'missed');
 }
 
 function count(questions, status) {
@@ -129,6 +134,7 @@ function setStatus(question, correct, answer) {
 
 function refreshNav() {
   const active = current.mode === 'frequent' || isFrequentScope(current.scope) ? 'frequent' :
+    current.mode === 'sprint' || isSprintScope(current.scope) ? 'sprint' :
     current.mode === 'exam' || current.mode === 'result' ? 'papers' :
     current.mode === 'mistakes' || current.scope === 'review' ? 'mistakes' :
       current.mode === 'papers' ? 'papers' :
@@ -231,15 +237,16 @@ function renderHome() {
   const description = site.homeDescription || BANK.questions.length + ' 道真题，覆盖 ' +
     BANK.papers.length + ' 套期末卷和历年选练。按章刷题，或计时做一整卷。';
   const frequentEntry = frequentIds.length ? link('高频题练习', 'frequent') : '';
+  const sprintEntry = sprintQuestions.length ? link(sprint.name, 'sprint') : '';
   main.innerHTML = '<section class="hero' + (figure ? '' : ' text-hero') +
     '"><div class="hero-copy"><div class="hero-label">重庆大学　/　' + esc(site.course) + '</div>' +
     '<h1>' + esc(site.title) + '</h1><p>' + esc(description) + '</p><div class="button-row">' +
     link(remembered ? '继续刷题　→' : '开始刷题　→', start, 'primary') +
-    frequentEntry + link('浏览题库', 'bank') + '</div></div>' +
+    frequentEntry + sprintEntry + link('浏览题库', 'bank') + '</div></div>' +
     figure + '</section>' +
     '<div class="dashboard"><section><div class="section-title"><h2>按章节练习</h2><span>' +
     BANK.questions.length + ' 道真题</span></div><div class="chapter-list">' + chapterCards +
-    '</div></section><aside class="card progress-card"><h2>练习进度</h2><div class="overall-line"><strong>' +
+    '</div></section><aside class="card progress-card"><h2>' + (sprintQuestions.length ? '真题练习进度' : '练习进度') + '</h2><div class="overall-line"><strong>' +
     seen + '</strong><span class="muted">/ ' + BANK.questions.length + ' 已评</span></div><progress aria-label="总练习进度" max="' +
     BANK.questions.length + '" value="' + seen + '"></progress><div class="stat-divider"><span class="muted">掌握 <strong>' +
     count(BANK.questions, 'solved') + '</strong> 题</span><a class="text-button" href="#mistakes">错题 ' +
@@ -249,9 +256,16 @@ function renderHome() {
   heroGraphic();
 }
 
+function practiceOverview(summary, label, questions, scope) {
+  const rated = count(questions);
+  const total = questions.length;
+  return '<section class="card practice-overview" aria-label="' + esc(label) + '进度"><div class="practice-progress">' +
+    '<p>' + esc(summary) + ' · ' + total + ' 题 · 已评 ' + rated + ' 题</p><progress value="' + rated +
+    '" max="' + total + '" aria-label="' + esc(label) + '已评进度"></progress></div>' +
+    link('练全部 ' + total + ' 题', 'practice/' + scope, 'primary') + '</section>';
+}
+
 function renderFrequent() {
-  const list = practiceQuestions('frequent');
-  const rated = count(list);
   const sections = frequentSections.map(section => {
     const cards = section.groups.map(group => {
       const route = 'practice/frequent-' + group.id;
@@ -268,10 +282,22 @@ function renderFrequent() {
       '</h2><span>' + section.groups.length + ' 组</span></div><div class="paper-grid">' + cards + '</div></section>';
   }).join('');
   main.innerHTML = '<div class="page-heading"><h1>高频题练习</h1><p>对照六套真题里的相近问法。可以按组练习，也可以从题号直接进入。</p></div>' +
-    '<section class="card frequent-overview" aria-label="高频题练习进度"><div class="frequent-progress">' +
-    '<p>' + Object.keys(frequentGroups).length + ' 组 · ' + list.length + ' 题 · 已评 ' + rated + ' 题</p>' +
-    '<progress value="' + rated + '" max="' + list.length + '" aria-label="高频题已评进度"></progress></div>' +
-    link('练全部 ' + list.length + ' 题', 'practice/frequent', 'primary') + '</section>' + sections;
+    practiceOverview(Object.keys(frequentGroups).length + ' 组', '高频题练习', practiceQuestions('frequent'), 'frequent') + sections;
+}
+
+function renderSprint() {
+  const cards = sprintSets.map(set => {
+    const single = set.questions.filter(question => !Array.isArray(question.correct)).length;
+    const multi = set.questions.length - single;
+    return '<article class="paper-card"><div class="eyebrow">' + esc(set.name) + '</div><h2>' +
+      esc(set.title) + '</h2><small>' + single + ' 道单选 · ' + multi + ' 道多选 · 已评 ' +
+      count(set.questions) + ' / ' + set.questions.length + '</small><div class="paper-actions">' +
+      link('练本次作业', 'practice/sprint-' + set.id) + '</div></article>';
+  }).join('');
+  main.innerHTML = '<section class="papers-page"><div class="page-heading"><h1>' + esc(sprint.name) +
+    '</h1><p>' + esc(sprint.description) + '题目见' + esc(sprint.source) + '。</p></div>' +
+    practiceOverview(sprintSets.length + ' 次作业', sprint.name, sprintQuestions, 'sprint') +
+    '<div class="paper-grid sprint-grid">' + cards + '</div></section>';
 }
 
 function renderPapers(focus) {
@@ -315,7 +341,7 @@ function filterSelect(key, label, choices) {
 
 function filteredQuestions() {
   const words = bankFilters.query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
-  return BANK.questions.filter(q => {
+  return allQuestions.filter(q => {
     const status = questionStatus(q.id) || 'new';
     if (bankFilters.chapter && q.chapter !== bankFilters.chapter) return false;
     if (bankFilters.paper && q.paper !== bankFilters.paper) return false;
@@ -364,12 +390,14 @@ function renderBankList() {
 
 function renderBank() {
   const extraPapers = BANK.questions.some(q => q.paper === 'old') ? [['old','历年选练']] : [];
-  const types = [...new Set(BANK.questions.map(q => q.type))];
+  if (sprintQuestions.length) extraPapers.push(['sprint', sprint.name]);
+  const sourceLabel = sprintQuestions.length ? '来源' : '试卷';
+  const types = [...new Set(allQuestions.map(q => q.type))];
   main.innerHTML = '<div class="page-heading"><h1>题库</h1><p>从历年卷中挑出你想练的题，再顺序或随机作答。</p></div>' +
     '<section class="card bank-filters" aria-label="题库筛选"><div class="bank-search"><label class="filter-field">搜索题目' +
     '<input type="search" data-filter="query" placeholder="' + esc(site.searchExample) + '" value="' + esc(bankFilters.query) + '">' +
     '</label>' + button('清空筛选', 'clear-bank', '', 'subtle') + '</div><div class="filter-grid">' +
-    filterSelect('paper', '试卷', [['','全部试卷'], ...BANK.papers.map(p => [p.id,p.name]), ...extraPapers]) +
+    filterSelect('paper', sourceLabel, [['','全部' + sourceLabel], ...BANK.papers.map(p => [p.id,p.name]), ...extraPapers]) +
     filterSelect('chapter', '章节', [['','全部章节'], ...BANK.chapters.map(ch => [ch.id,ch.name])]) +
     filterSelect('type', '题型', [['','全部题型'], ...types.map(type => [type, type])]) +
     filterSelect('status', '练习状态', [['','全部状态'], ['new','未练'], ['solved','已掌握'], ['missed','待重做'], ['favorites','已收藏']]) +
@@ -395,6 +423,8 @@ function practiceQuestions(scope) {
   if (scope === 'queue') return state.queue.map(id => byId[id]).filter(Boolean);
   if (scope === 'review') return state.review.map(id => byId[id]).filter(Boolean);
   if (scope === 'all') return BANK.questions;
+  if (scope === 'sprint') return sprintQuestions;
+  if (isSprintScope(scope)) return sprintSetsById[scope.slice(7)]?.questions ?? [];
   if (isFrequentScope(scope)) {
     const ids = scope === 'frequent' ? frequentIds : frequentGroups[scope.slice(9)]?.questionIds ?? [];
     return ids.map(id => byId[id]);
@@ -407,6 +437,10 @@ function practiceTitle(scope) {
   if (scope === 'all') return '全部真题';
   if (scope === 'review') return '重练错题';
   if (scope === 'queue') return '题库选练';
+  if (isSprintScope(scope)) {
+    const set = sprintSetsById[scope.slice(7)];
+    return set ? set.name + ' · ' + set.title : sprint.name;
+  }
   if (isFrequentScope(scope)) return frequentGroups[scope.slice(9)]?.title || '高频题练习';
   if (scope.startsWith('paper-')) return papers[scope.slice(6)].name + ' · 逐题练习';
   return chapters[scope].name;
@@ -414,6 +448,10 @@ function practiceTitle(scope) {
 
 function isFrequentScope(scope) {
   return scope === 'frequent' || scope.startsWith('frequent-');
+}
+
+function isSprintScope(scope) {
+  return scope === 'sprint' || scope.startsWith('sprint-');
 }
 
 function navigator(list, currentIndex, exam) {
@@ -456,7 +494,7 @@ function optionsFor(q, answer, showSolution) {
 function solution(q, status = '') {
   const title = status === 'solved' ? '已掌握' : status === 'missed' ? '待重做' : '参考解析';
   const correct = Array.isArray(q.correct) ? q.correct.map(index => letters[index]).join('、') : letters[q.correct];
-  const source = papers[q.paper]?.answerSource;
+  const source = q.answerSource || (q.paper === 'sprint' ? sprint.answerSource : papers[q.paper]?.answerSource);
   return '<section class="answer-panel ' + (status === 'solved' ? 'good' : status === 'missed' ? 'bad' : '') +
     '" aria-live="polite"><h3>' + title + (q.options.length ? ' · 答案 ' + correct : '') + '</h3>' +
     (q.options.length && source ? '<p class="muted">' + esc(source) + '</p>' : '') +
@@ -486,8 +524,11 @@ function showQuestion(list, q, title, exam) {
   }
   const frequent = current.mode === 'practice' && isFrequentScope(current.scope);
   const source = frequent ? frequentSource(q) : questionSource(q);
-  const returnRoute = frequent ? 'frequent' : ({ review: 'mistakes', queue: 'bank' }[current.scope] || 'home');
-  const returnLabel = { frequent: '返回高频题练习', mistakes: '返回错题本', bank: '返回题库', home: '返回大厅' }[returnRoute];
+  const returnRoute = frequent ? 'frequent' : isSprintScope(current.scope) ? 'sprint' :
+    ({ review: 'mistakes', queue: 'bank' }[current.scope] || 'home');
+  const returnLabel = {
+    frequent: '返回高频题练习', sprint: '返回考前冲刺', mistakes: '返回错题本', bank: '返回题库', home: '返回大厅'
+  }[returnRoute];
   const tag = '<span class="tag">' + q.type + '</span><span class="tag neutral">' + esc(source) +
     (exam ? ' · ' + esc(q.scoreNote || q.points + ' 分') : '') + '</span>' + (!exam || exam.submitted ? favoriteButton(q) : '');
   const topAction = exam ? exam.submitted ? link('返回成绩', 'result/' + q.paper) :
@@ -617,6 +658,13 @@ function render(moveFocus = true) {
         renderHome();
       }
       break;
+    case 'sprint':
+      if (sprintQuestions.length) renderSprint();
+      else {
+        current.mode = 'home';
+        renderHome();
+      }
+      break;
     case 'papers':
       renderPapers(papers[scope] ? scope : '');
       break;
@@ -629,6 +677,9 @@ function render(moveFocus = true) {
         if (isFrequentScope(scope) && frequentIds.length) {
           current.mode = 'frequent';
           renderFrequent();
+        } else if (isSprintScope(scope) && sprintQuestions.length) {
+          current.mode = 'sprint';
+          renderSprint();
         } else if (scope === 'review') {
           current.mode = 'mistakes';
           renderMistakes();
@@ -639,7 +690,7 @@ function render(moveFocus = true) {
         break;
       }
       const q = list.find(item => item.id === id) || list.find(item => !questionStatus(item.id)) || list[0];
-      if (scope !== 'review') {
+      if (scope !== 'review' && q.paper !== 'sprint') {
         state.last = { id: q.id };
         saveState();
       }

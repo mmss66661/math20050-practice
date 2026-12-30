@@ -78,9 +78,10 @@ progress::-moz-progress-bar{background:#7460de}
 .paper-card{padding:15px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:white;border:1px solid var(--border);border-radius:13px;color:var(--ink);text-align:left}
 .paper-card strong{display:block}
 .paper-card small{color:var(--muted)}
-.frequent-overview{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#e9f3ed;border-color:#d4e5da}
-.frequent-progress{width:min(100%,320px)}
-.frequent-progress p{margin-bottom:7px;font-weight:750}
+.practice-overview{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#e9f3ed;border-color:#d4e5da}
+.practice-progress{width:min(100%,320px)}
+.practice-progress p{margin-bottom:7px;font-weight:750}
+.sprint-grid{margin-top:18px}
 .frequent-section{margin-top:24px}
 .frequent-group{display:flex;flex-direction:column}
 .frequent-group .section-title{margin-bottom:7px}
