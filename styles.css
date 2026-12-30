@@ -40,7 +40,7 @@ nav a:hover,nav a[aria-current=page]{background:var(--lavender);color:var(--purp
 .mayuan nav{flex-wrap:wrap}
 .mayuan .text-hero{background:#e9f3ed;border-color:#d4e5da}
 .mayuan .hero p{color:#36564b}
-.mayuan .question-text,.reading-material p{white-space:pre-line}
+.mayuan .question-text,.mayuan .answer-panel p,.reading-material p{white-space:pre-line}
 .reading-material{margin-bottom:16px;padding:13px 16px;background:#f5f7fa;border:1px solid var(--border);border-radius:10px}
 .reading-material h2{font-size:.9rem;margin-bottom:6px}
 .reading-material p{line-height:1.8;overflow-wrap:anywhere}
