@@ -5,6 +5,11 @@ const dialog = document.querySelector('#confirm-dialog');
 const byId = Object.fromEntries(BANK.questions.map(question => [question.id, question]));
 const chapters = Object.fromEntries(BANK.chapters.map(chapter => [chapter.id, chapter]));
 const papers = Object.fromEntries(BANK.papers.map(paper => [paper.id, paper]));
+const frequentSections = BANK.frequentSections ?? [];
+const frequentGroups = Object.fromEntries(frequentSections.flatMap(section =>
+  section.groups.map(group => [group.id, group])
+));
+const frequentIds = [...new Set(Object.values(frequentGroups).flatMap(group => group.questionIds))];
 const letters = 'ABCDE';
 const site = {
   title: '复变函数与积分变换',
@@ -78,6 +83,13 @@ function questionSource(question) {
   return question.source || papers[question.paper].name + ' · ' + question.number;
 }
 
+function frequentSource(question) {
+  const shortTypes = { 单项选择题: '单选', 多项选择题: '多选', 判断并说明理由: '判断' };
+  const type = shortTypes[question.type] || question.type.replace(/题$/, '');
+  const number = question.number.split('·').at(-1);
+  return papers[question.paper].name + ' · ' + type + ' ' + number;
+}
+
 function paperSpec(paperId) {
   const rows = examQuestions(paperId);
   return rows.length + ' 题 · ' + paperPoints(rows) + ' 分 · ' + paperMinutes(paperId) + ' 分钟';
@@ -116,7 +128,8 @@ function setStatus(question, correct, answer) {
 }
 
 function refreshNav() {
-  const active = current.mode === 'exam' || current.mode === 'result' ? 'papers' :
+  const active = current.mode === 'frequent' || isFrequentScope(current.scope) ? 'frequent' :
+    current.mode === 'exam' || current.mode === 'result' ? 'papers' :
     current.mode === 'mistakes' || current.scope === 'review' ? 'mistakes' :
       current.mode === 'papers' ? 'papers' :
         current.mode === 'bank' || current.scope === 'queue' ? 'bank' : 'home';
@@ -217,11 +230,12 @@ function renderHome() {
     '<canvas class="hero-figure" width="840" height="560" role="img" aria-label="单位圆上复数的极坐标表示"></canvas>';
   const description = site.homeDescription || BANK.questions.length + ' 道真题，覆盖 ' +
     BANK.papers.length + ' 套期末卷和历年选练。按章刷题，或计时做一整卷。';
+  const frequentEntry = frequentIds.length ? link('高频题练习', 'frequent') : '';
   main.innerHTML = '<section class="hero' + (figure ? '' : ' text-hero') +
     '"><div class="hero-copy"><div class="hero-label">重庆大学　/　' + esc(site.course) + '</div>' +
     '<h1>' + esc(site.title) + '</h1><p>' + esc(description) + '</p><div class="button-row">' +
     link(remembered ? '继续刷题　→' : '开始刷题　→', start, 'primary') +
-    link('浏览题库', 'bank') + '</div></div>' +
+    frequentEntry + link('浏览题库', 'bank') + '</div></div>' +
     figure + '</section>' +
     '<div class="dashboard"><section><div class="section-title"><h2>按章节练习</h2><span>' +
     BANK.questions.length + ' 道真题</span></div><div class="chapter-list">' + chapterCards +
@@ -233,6 +247,31 @@ function renderHome() {
     '<section class="jump-papers"><div class="section-title"><h2>期末真题</h2></div><div class="paper-grid">' +
     paperCards + '</div></section>';
   heroGraphic();
+}
+
+function renderFrequent() {
+  const list = practiceQuestions('frequent');
+  const rated = count(list);
+  const sections = frequentSections.map(section => {
+    const cards = section.groups.map(group => {
+      const route = 'practice/frequent-' + group.id;
+      const questions = group.questionIds.map(id => byId[id]);
+      const sources = questions.map(question =>
+        '<li><a href="#' + route + '/' + question.id + '">' + esc(frequentSource(question)) + '</a></li>'
+      ).join('');
+      return '<article class="card frequent-group"><div class="section-title"><h3>' + esc(group.title) +
+        '</h3><span>已评 ' + count(questions) + ' / ' + questions.length + '</span></div>' +
+        '<ul class="frequent-sources">' + sources + '</ul><div class="button-row">' +
+        link('练本组', route) + '</div></article>';
+    }).join('');
+    return '<section class="frequent-section"><div class="section-title"><h2>' + esc(section.title) +
+      '</h2><span>' + section.groups.length + ' 组</span></div><div class="paper-grid">' + cards + '</div></section>';
+  }).join('');
+  main.innerHTML = '<div class="page-heading"><h1>高频题练习</h1><p>对照六套真题里的相近问法。可以按组练习，也可以从题号直接进入。</p></div>' +
+    '<section class="card frequent-overview" aria-label="高频题练习进度"><div class="frequent-progress">' +
+    '<p>' + Object.keys(frequentGroups).length + ' 组 · ' + list.length + ' 题 · 已评 ' + rated + ' 题</p>' +
+    '<progress value="' + rated + '" max="' + list.length + '" aria-label="高频题已评进度"></progress></div>' +
+    link('练全部 ' + list.length + ' 题', 'practice/frequent', 'primary') + '</section>' + sections;
 }
 
 function renderPapers(focus) {
@@ -356,6 +395,10 @@ function practiceQuestions(scope) {
   if (scope === 'queue') return state.queue.map(id => byId[id]).filter(Boolean);
   if (scope === 'review') return state.review.map(id => byId[id]).filter(Boolean);
   if (scope === 'all') return BANK.questions;
+  if (isFrequentScope(scope)) {
+    const ids = scope === 'frequent' ? frequentIds : frequentGroups[scope.slice(9)]?.questionIds ?? [];
+    return ids.map(id => byId[id]);
+  }
   if (scope.startsWith('paper-')) return examQuestions(scope.slice(6));
   return BANK.questions.filter(question => question.chapter === scope);
 }
@@ -364,8 +407,13 @@ function practiceTitle(scope) {
   if (scope === 'all') return '全部真题';
   if (scope === 'review') return '重练错题';
   if (scope === 'queue') return '题库选练';
+  if (isFrequentScope(scope)) return frequentGroups[scope.slice(9)]?.title || '高频题练习';
   if (scope.startsWith('paper-')) return papers[scope.slice(6)].name + ' · 逐题练习';
   return chapters[scope].name;
+}
+
+function isFrequentScope(scope) {
+  return scope === 'frequent' || scope.startsWith('frequent-');
 }
 
 function navigator(list, currentIndex, exam) {
@@ -436,12 +484,15 @@ function showQuestion(list, q, title, exam) {
       esc(exam.answers[q.id] ?? '') + '</textarea>' +
       (!exam.submitted ? '<div class="button-row">' + button(exam.onPaper[q.id] ? '取消纸上作答标记' : '标记纸上已答', 'on-paper') + '</div>' : '');
   }
-  const tag = '<span class="tag">' + q.type + '</span><span class="tag neutral">' + esc(questionSource(q)) +
+  const frequent = current.mode === 'practice' && isFrequentScope(current.scope);
+  const source = frequent ? frequentSource(q) : questionSource(q);
+  const returnRoute = frequent ? 'frequent' : ({ review: 'mistakes', queue: 'bank' }[current.scope] || 'home');
+  const returnLabel = { frequent: '返回高频题练习', mistakes: '返回错题本', bank: '返回题库', home: '返回大厅' }[returnRoute];
+  const tag = '<span class="tag">' + q.type + '</span><span class="tag neutral">' + esc(source) +
     (exam ? ' · ' + esc(q.scoreNote || q.points + ' 分') : '') + '</span>' + (!exam || exam.submitted ? favoriteButton(q) : '');
   const topAction = exam ? exam.submitted ? link('返回成绩', 'result/' + q.paper) :
     '<span class="timer" id="timer" aria-label="模拟剩余时间"></span>' + button('交卷', 'submit', '', 'primary') :
-    link(current.scope === 'review' ? '返回错题本' : current.scope === 'queue' ? '返回题库' : '返回大厅',
-      current.scope === 'review' ? 'mistakes' : current.scope === 'queue' ? 'bank' : 'home');
+    link(returnLabel, returnRoute);
   let primaryAction = '';
   if (!exam && !showSolution) primaryAction = q.options.length ?
     button('提交答案', 'grade-choice', '', 'primary', !isChoiceAnswered(selected)) : button('查看解析', 'reveal', '', 'primary');
@@ -451,7 +502,7 @@ function showQuestion(list, q, title, exam) {
       'grade-written', 'yes', status === 'solved' ? 'primary' : 'secondary') +
     button('再练 · ' + (exam ? '0 分' : '加入错题本'), 'grade-written', 'no', status === 'missed' ? 'primary' : 'secondary');
   const next = index < list.length - 1 ? button('下一题 →', 'jump', list[index + 1].id) :
-    exam && !exam.submitted ? '' : link('完成练习', exam ? 'result/' + q.paper : current.scope === 'review' ? 'mistakes' : current.scope === 'queue' ? 'bank' : 'home');
+    exam && !exam.submitted ? '' : link('完成练习', exam ? 'result/' + q.paper : returnRoute);
   main.innerHTML = '<div class="session-head"><div><div class="eyebrow">' + (exam ? exam.submitted ? '交卷后自评' : '限时模拟' : '逐题练习') +
     '　·　第 ' + (index + 1) + ' / ' + list.length + ' 题</div><h1>' + title + '</h1></div><div class="button-row">' +
     topAction + '</div></div><div class="practice-layout"><article class="card question-card">' +
@@ -559,6 +610,13 @@ function render(moveFocus = true) {
     case 'bank':
       renderBank();
       break;
+    case 'frequent':
+      if (frequentIds.length) renderFrequent();
+      else {
+        current.mode = 'home';
+        renderHome();
+      }
+      break;
     case 'papers':
       renderPapers(papers[scope] ? scope : '');
       break;
@@ -568,7 +626,10 @@ function render(moveFocus = true) {
     case 'practice': {
       const list = practiceQuestions(scope);
       if (!list.length) {
-        if (scope === 'review') {
+        if (isFrequentScope(scope) && frequentIds.length) {
+          current.mode = 'frequent';
+          renderFrequent();
+        } else if (scope === 'review') {
           current.mode = 'mistakes';
           renderMistakes();
         } else {

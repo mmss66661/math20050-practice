@@ -1,6 +1,98 @@
 'use strict';
 
 const BANK = {
+  "frequentSections": [
+    {
+      "title": "近题对照",
+      "groups": [
+        {
+          "id": "objective-reality",
+          "title": "物质的客观实在性",
+          "questionIds": ["14f-1-17", "24-1-5"]
+        },
+        {
+          "id": "motion-and-rest",
+          "title": "运动和静止的关系",
+          "questionIds": ["13-1-12", "18-1-2"]
+        },
+        {
+          "id": "second-leap",
+          "title": "认识的第二次飞跃",
+          "questionIds": ["14s-1-6", "24-1-9"]
+        },
+        {
+          "id": "production-relations",
+          "title": "生产关系中起决定作用的因素",
+          "questionIds": ["14s-1-14", "18-1-15"]
+        },
+        {
+          "id": "theoretical-contributions",
+          "title": "马克思主义的理论贡献",
+          "questionIds": ["14f-2-3", "24-1-3"]
+        },
+        {
+          "id": "white-horse",
+          "title": "“白马非马”割裂何种关系",
+          "questionIds": ["13-2-1", "14f-1-18"]
+        },
+        {
+          "id": "idealism",
+          "title": "辨认唯心主义观点",
+          "questionIds": ["15-2-3", "18-2-1"]
+        },
+        {
+          "id": "quantity-and-quality",
+          "title": "量变引起质变的例子",
+          "questionIds": ["13-2-3", "18-1-10", "24-2-2"]
+        },
+        {
+          "id": "truth-and-error",
+          "title": "真理与谬误的条件性转化",
+          "questionIds": ["14s-2-5", "15-1-12", "18-2-3"]
+        },
+        {
+          "id": "concrete-truth",
+          "title": "“真理总是具体的”",
+          "questionIds": ["14s-2-2", "15-1-19"]
+        },
+        {
+          "id": "test-of-truth",
+          "title": "检验真理的标准",
+          "questionIds": ["14s-2-3", "18-4-2"]
+        },
+        {
+          "id": "wages",
+          "title": "资本主义工资的本质",
+          "questionIds": ["15-3-1", "24-3-5"]
+        },
+        {
+          "id": "relative-surplus-value",
+          "title": "相对剩余价值的产生",
+          "questionIds": ["13-4-2", "14s-1-20"]
+        }
+      ]
+    },
+    {
+      "title": "重复考点",
+      "groups": [
+        {
+          "id": "dialectical-negation",
+          "title": "辩证否定观",
+          "questionIds": ["15-2-1", "18-4-1"]
+        },
+        {
+          "id": "social-consciousness",
+          "title": "社会意识的相对独立性",
+          "questionIds": ["18-1-14", "24-2-4"]
+        },
+        {
+          "id": "materialism",
+          "title": "哲学物质观",
+          "questionIds": ["13-1-1", "14f-1-8"]
+        }
+      ]
+    }
+  ],
   "chapters": [
     {
       "id": "p",
