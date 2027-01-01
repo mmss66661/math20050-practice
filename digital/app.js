@@ -62,7 +62,7 @@
       subtitle: '期末靶向强化 · 含噪声容限 / 教材规范 / 简答模板 / 顶层框图',
       kind: 'special',
       minutes: 90,
-      source: '21 题（8 单选 + 2 填空 + 6 简答 + 5 大题）',
+      source: '27 题（11 单选 + 2 填空 + 8 简答 + 6 大题）',
     },
     {
       id: 'homework',
@@ -658,11 +658,11 @@
       <section class="lecture-banner">
         <div>
           <h3>📌 期末考前重点指南、答题规范与易混术语辨析</h3>
-          <p>梳理考场关键注意事项：<strong>禁带计算器（RC 充放电准确列式即可）</strong>、<strong>Verilog 重识读分析（不考手写代码）</strong>、严防状态图/状态表两处规范误区，内置 21 道高频靶向特训题！</p>
+          <p>梳理考场关键注意事项：<strong>禁带计算器（RC 充放电准确列式即可）</strong>、<strong>Verilog 重识读分析（含存储器声明与计数器/分频器代码分析）</strong>、严防状态图/状态表两处规范误区，内置 27 道高频靶向特训题！</p>
         </div>
         <div class="button-row">
           ${lnk('查看考前重点与规范', 'focus', 'primary')}
-          ${lnk('直接刷 21 道特训题', 'practice/paper-lecture', 'secondary')}
+          ${lnk('直接刷 27 道特训题', 'practice/paper-lecture', 'secondary')}
         </div>
       </section>
 
@@ -913,6 +913,12 @@
 
   function renderLecture() {
     const doneLec = countStatus(lectureQuestions);
+    const syllabusCards = (lectureGuide.syllabus || []).map(item => `
+      <article class="card">
+        <div class="bank-labels"><span class="tag tag-navy">${esc(item.part)}</span><span class="tag tag-amber">${esc(item.types)}</span></div>
+        <ul style="margin:8px 0 0;padding-left:1.3rem;font-size:.89rem">${item.points.map(p => `<li style="margin-top:4px">${renderInline(p)}</li>`).join('')}</ul>
+      </article>`).join('');
+
     const lecCards = lectureGuide.logistics.map(item => `
       <article class="info-card">
         <span class="tag tag-navy">${esc(item.badge)}</span>
@@ -968,13 +974,16 @@
       <div class="lecture-banner" style="margin-top:0">
         <div>
           <h3>期末高频重点靶向特训题库（共 ${lectureQuestions.length} 题 · 已评 ${doneLec} 题）</h3>
-          <p>针对历年老卷较少覆盖但期末高频考查的新题型专项补强：噪声容限英文符号计算、一次翻转完整表述、三大 ADC/触发器分点简答、RC 充放电免计算器列式、Verilog 阻塞/非阻塞与不完整条件推断触发器、35 进制 BCD 计数器、8421BCD 电子抽奖电路与开放式顶层框图设计。</p>
+          <p>覆盖历年老卷较少出现但考核大纲明确点名的题型：噪声容限英文符号计算、一次翻转完整表述、三大 ADC/触发器/串行与超前进位加法器分点简答、影响 AD/DA 速度与精度因素、RC 充放电免计算器列式、Verilog <code class="inline-code">reg [7:0] ram [127:0]</code> 数组与计数器/分频器代码分析、环形/扭环形循环数、35 进制 BCD 计数器、8421BCD 电子抽奖电路与开放式顶层框图设计。</p>
         </div>
         <div class="button-row">
-          ${lnk('顺序开刷 21 道特训题 →', 'practice/paper-lecture', 'primary')}
+          ${lnk('顺序开刷 ' + lectureQuestions.length + ' 道特训题 →', 'practice/paper-lecture', 'primary')}
           ${btn('90 分钟特训自测', 'start-exam', 'lecture', 'secondary')}
         </div>
       </div>
+
+      <div class="section-heading"><h2>四篇章考核大纲与题型分布</h2><p>按篇章明确“选填 / 简答 / 分析设计”考查边界，复习有的放矢</p></div>
+      <section class="info-grid-2">${syllabusCards}</section>
 
       <div class="section-heading"><h2>考前注意事项与命题趋势（6 条必读）</h2></div>
       <section class="info-grid">${lecCards}</section>
@@ -995,7 +1004,7 @@
         </div>
       </section>
 
-      <div class="section-heading"><h2>21 道考前高频特训题清单</h2><p>点击任意题直达练习</p></div>
+      <div class="section-heading"><h2>${lectureQuestions.length} 道考前高频特训题清单</h2><p>点击任意题直达练习</p></div>
       <section class="bank-rows">${qRows}</section>
     `;
   }
