@@ -106,7 +106,7 @@ progress::-moz-progress-bar{background:#7460de}
 .katex-display{margin:.35em 0}
 .option-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:17px}
 .option{display:flex;align-items:center;gap:10px;text-align:left;min-width:0;background:white;color:var(--ink);padding:11px;border:1px solid #dfdeeb;border-radius:10px;line-height:1.45}
-.option > span:last-child{overflow-x:auto;padding-bottom:2px}
+.option > span:last-child{overflow-x:auto;overflow-y:hidden;padding-block:3px}
 .option-letter{display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:7px;background:#f1eff8;color:var(--purple-dark);font-size:.82rem;font-weight:800}
 .option:hover:not(:disabled),.option.selected{background:#f6f3ff;border-color:#9b8ae6}
 .option.correct{background:#e8f8f0;border-color:#83c4ab}

@@ -3,39 +3,325 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="重庆大学 MATH20050 复变函数与积分变换刷题站。按章节、年份和题型刷历年真题，限时模拟并复盘错题。">
-  <title>复变刷题 · MATH20050</title>
+  <meta name="description" content="重庆大学微电子与通信工程学院期末刷题与复习站：收录数字电子技术、复变函数与积分变换、马克思主义基本原理历年真题、限时模拟、考点精讲与错题本。">
+  <title>通信学院刷题网站 · 重庆大学期末复习与真题练习</title>
   <link rel="icon" href="./favicon.png" type="image/png">
-  <link rel="stylesheet" href="./vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="./styles.css?v=7">
-  <script defer src="./vendor/katex/katex.min.js"></script>
-  <script defer src="./questions.js?v=2"></script>
-  <script defer src="./app.js?v=5"></script>
+  <script>
+    // 兼容旧版根目录复变刷题深链接，自动无感转发至 ./fubian/
+    (function () {
+      function forwardLegacy() {
+        var h = location.hash || '';
+        if (/^#(bank|papers|mistakes|practice|exam|result)(\/|$)/.test(h)) {
+          location.replace('./fubian/' + h);
+        }
+      }
+      forwardLegacy();
+      window.addEventListener('hashchange', forwardLegacy);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172335;
+      --muted: #536376;
+      --bg: #f4f6f9;
+      --paper: #ffffff;
+      --line: #dde5ed;
+      --navy: #132535;
+      --lime: #cdf28b;
+      --teal: #0b6454;
+      --teal-soft: #e6f4ef;
+      --purple: #513cc5;
+      --purple-soft: #eeebff;
+      --sage: #256f53;
+      --sage-soft: #e9f4ee;
+      --radius: 20px;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--bg); line-height: 1.65; min-width: 300px; }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, p { margin: 0; }
+    .shell { width: min(1140px, calc(100% - 44px)); margin-inline: auto; }
+    .topbar { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    .topbar-inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 8px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-weight: 850; font-size: 1.08rem; }
+    .brand-mark { width: 38px; height: 38px; border-radius: 11px; background: var(--navy); color: var(--lime); display: grid; place-items: center; font-weight: 900; font-size: 1rem; letter-spacing: -.03em; }
+    .brand small { display: block; font-size: .72rem; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    nav a { padding: 8px 14px; border-radius: 10px; font-size: .88rem; font-weight: 700; color: var(--muted); border: 1px solid transparent; }
+    nav a:hover { background: var(--teal-soft); color: var(--teal); }
+    nav a.primary-nav { background: var(--navy); color: #fff; }
+    nav a.primary-nav:hover { background: #1d3951; color: var(--lime); }
+
+    main { padding-block: 30px 56px; }
+    .hero {
+      background: linear-gradient(135deg, #122434 0%, #1a3749 58%, #104945 100%);
+      color: #f4fafc; border-radius: 26px; padding: 38px 36px;
+      display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, .85fr); gap: 28px; align-items: center;
+      box-shadow: 0 18px 40px rgba(16, 36, 54, .12);
+    }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 4px 11px; border-radius: 999px; background: rgba(205,242,139,.14); color: var(--lime); font-size: .78rem; font-weight: 780; letter-spacing: .05em; }
+    .hero h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); letter-spacing: -.04em; line-height: 1.18; margin: 14px 0 12px; }
+    .hero h1 span { color: var(--lime); }
+    .hero p { color: #c7d9e3; max-width: 560px; font-size: .96rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 43px; padding: 9px 17px; border-radius: 11px; font-weight: 780; font-size: .9rem; border: 1px solid transparent; transition: .15s ease; }
+    .btn-lime { background: var(--lime); color: var(--navy); }
+    .btn-lime:hover { background: #dcff9f; transform: translateY(-1px); }
+    .btn-ghost { background: rgba(255,255,255,.08); color: #eef7fa; border-color: rgba(255,255,255,.22); }
+    .btn-ghost:hover { background: rgba(255,255,255,.16); }
+    .hero-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
+    .stat-box { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.13); border-radius: 16px; padding: 15px 16px; }
+    .stat-box strong { display: block; font-size: 1.65rem; line-height: 1.1; color: var(--lime); font-variant-numeric: tabular-nums; }
+    .stat-box span { display: block; font-size: .8rem; color: #c4d7e2; margin-top: 4px; }
+
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 30px 0 14px; }
+    .section-head h2 { font-size: 1.38rem; letter-spacing: -.02em; }
+    .section-head span { color: var(--muted); font-size: .88rem; }
+
+    .course-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .course-card {
+      background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 22px; display: flex; flex-direction: column; gap: 12px; position: relative;
+      transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+    }
+    .course-card:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(19, 37, 53, .08); border-color: #9cb8c7; }
+    .course-card.featured { border-color: #7ab9a7; box-shadow: 0 10px 26px rgba(11, 100, 84, .09); }
+    .course-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .course-icon { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; font-weight: 850; font-size: 1.18rem; }
+    .theme-digital .course-icon { background: var(--navy); color: var(--lime); }
+    .theme-fubian .course-icon { background: var(--purple); color: #fff; font-family: Georgia, serif; font-size: 1.45rem; }
+    .theme-mayuan .course-icon { background: var(--sage); color: #fff; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: .74rem; font-weight: 780; }
+    .badge-new { background: var(--teal-soft); color: var(--teal); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+    .badge-sage { background: var(--sage-soft); color: var(--sage); }
+    .course-card h3 { font-size: 1.2rem; }
+    .course-code { font-size: .78rem; color: var(--muted); font-weight: 700; letter-spacing: .04em; }
+    .course-desc { color: var(--muted); font-size: .88rem; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill { background: #f1f5f8; color: #3a4f61; border-radius: 7px; padding: 3px 8px; font-size: .75rem; font-weight: 680; }
+    .prog-wrap { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); }
+    .prog-meta { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); margin-bottom: 6px; }
+    .prog-bar { height: 7px; background: #edf1f5; border-radius: 999px; overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; border-radius: 999px; transition: width .3s ease; }
+    .theme-digital .prog-fill { background: var(--teal); }
+    .theme-fubian .prog-fill { background: var(--purple); }
+    .theme-mayuan .prog-fill { background: var(--sage); }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .btn-card { flex: 1; min-height: 40px; padding: 8px 12px; border-radius: 10px; font-weight: 760; font-size: .86rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .theme-digital .btn-card-main { background: var(--teal); color: #fff; }
+    .theme-digital .btn-card-main:hover { background: #084e41; }
+    .theme-fubian .btn-card-main { background: var(--purple); color: #fff; }
+    .theme-fubian .btn-card-main:hover { background: #3b2a9d; }
+    .theme-mayuan .btn-card-main { background: var(--sage); color: #fff; }
+    .theme-mayuan .btn-card-main:hover { background: #1c553f; }
+    .btn-card-sub { background: #f3f6f9; color: var(--ink); border: 1px solid var(--line); flex: 0 0 auto; }
+    .btn-card-sub:hover { background: #e8eef4; }
+
+    .quick-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+    .quick-item { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+    .quick-item:hover { border-color: #7ab9a7; background: #fbfefd; }
+    .quick-item strong { font-size: .92rem; color: var(--navy); }
+    .quick-item span { font-size: .79rem; color: var(--muted); }
+
+    footer { margin-top: 40px; border-top: 1px solid var(--line); padding-block: 18px 28px; color: var(--muted); font-size: .8rem; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; padding: 28px 24px; }
+      .course-grid { grid-template-columns: 1fr; }
+      .quick-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .shell { width: calc(100% - 28px); }
+      .quick-strip { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-  <a class="skip-link" href="#main">跳到内容</a>
-  <header class="site-header">
-    <div class="header-inner shell">
-      <a class="brand" href="#home"><span class="brand-icon" aria-hidden="true">∮</span><span>复变刷题 <small>MATH20050</small></span></a>
-      <nav aria-label="主要导航">
-        <a href="#home" data-nav="home">练习大厅</a>
-        <a href="#bank" data-nav="bank">题库</a>
-        <a href="#papers" data-nav="papers">期末试卷</a>
-        <a href="#mistakes" data-nav="mistakes">错题本 <span id="mistake-count" hidden></span></a>
-        <a class="course-link" href="./mayuan/">马原刷题</a>
-        <a class="course-link" href="./digital/">数电复习</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">CQU</span>
+        <span>通信学院刷题网站 <small>重庆大学微电子与通信工程学院 · 期末真题与复习</small></span>
+      </a>
+      <nav aria-label="课程切换">
+        <a class="primary-nav" href="./digital/">数电刷题（新）</a>
+        <a href="./fubian/">复变刷题</a>
+        <a href="./mayuan/">马原刷题</a>
       </nav>
     </div>
   </header>
-  <main id="main" class="shell" tabindex="-1"></main>
-  <footer class="shell footer"><span>复变函数与积分变换 · 重庆大学 MATH20050</span><span>进度保存在当前浏览器</span></footer>
-  <dialog id="confirm-dialog">
-    <form method="dialog">
-      <h2 id="confirm-title"></h2>
-      <p id="confirm-detail"></p>
-      <div class="button-row"><button value="cancel" class="btn secondary" autofocus>返回</button><button value="confirm" class="btn primary" id="confirm-action">确认</button></div>
-    </form>
-  </dialog>
-  <noscript>刷题功能需要启用 JavaScript。</noscript>
+
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">重庆大学 · 微电子与通信工程学院</span>
+        <h1>通信学院<span>期末刷题网站</span></h1>
+        <p>一站整合<strong>数字电子技术</strong>、<strong>复变函数与积分变换</strong>、<strong>马克思主义基本原理</strong>历年真题、全真限时模拟、考点速查与个人错题本。纯前端离线友好，答题记录自动保存在本地浏览器。</p>
+        <div class="hero-actions">
+          <a class="btn btn-lime" href="./digital/">进入数电刷题站 →</a>
+          <a class="btn btn-ghost" href="./digital/#focus">期末考前重点特训</a>
+          <a class="btn btn-ghost" href="./digital/#papers">数电 120 分钟全真模拟</a>
+        </div>
+      </div>
+      <div class="hero-stats" aria-label="站内题库总览">
+        <div class="stat-box"><strong>645+</strong><span>全站收录题目（含真题/模拟/作业）</span></div>
+        <div class="stat-box"><strong>23 套</strong><span>历年期末试卷与 100 分冲刺模拟</span></div>
+        <div class="stat-box"><strong>80+</strong><span>数电高清真题电路图（支持放大）</span></div>
+        <div class="stat-box"><strong id="total-done">0</strong><span>本机已练题数（本地实时保存）</span></div>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2>选择科目开始刷题</h2>
+      <span>点击任意科目进入对应题库、真题卷与错题本</span>
+    </div>
+
+    <section class="course-grid" aria-label="课程列表">
+      <article class="course-card featured theme-digital">
+        <div class="course-top">
+          <span class="course-icon" aria-hidden="true">01</span>
+          <span class="badge badge-new">最新全量升级</span>
+        </div>
+        <div>
+          <div class="course-code">数字电子技术 II · 阎石第 6 版 + 历年真题与考前重点</div>
+          <h3>数字电路刷题与考前复习</h3>
+        </div>
+        <p class="course-desc">融合 2013–2023 年 10 套不重合重学历年真题（170 题）、2 套 100 分冲刺模拟卷、49 道教材重点作业、14 道专项变式、21 道期末考前重点特训与 36 道原创例题。</p>
+        <div class="pill-row">
+          <span class="pill">324 道题</span>
+          <span class="pill">12 套试卷模拟</span>
+          <span class="pill">42 考点考频榜</span>
+          <span class="pill">10 处原解勘误</span>
+          <span class="pill">答题规范速查</span>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-meta"><span id="stat-digital">已评 0 / 324 题</span><span id="err-digital">错题 0</span></div>
+          <div class="prog-bar"><div class="prog-fill" id="bar-digital"></div></div>
+          <div class="card-actions">
+            <a class="btn-card btn-card-main" href="./digital/">进入数电刷题 →</a>
+            <a class="btn-card btn-card-sub" href="./digital/#cheatsheet">20 分钟速查</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="course-card theme-fubian">
+        <div class="course-top">
+          <span class="course-icon" aria-hidden="true">∮</span>
+          <span class="badge badge-purple">MATH20050</span>
+        </div>
+        <div>
+          <div class="course-code">数学公共课 · 复变函数与积分变换</div>
+          <h3>复变刷题站</h3>
+        </div>
+        <p class="course-desc">收录 2025 秋、2023 秋 A、2021 秋、2020 秋 A 四套期末真题及 10 道历年选练，共 92 题，支持按章筛选、LaTeX 公式展示、120 分钟整卷模拟与错题收藏。</p>
+        <div class="pill-row">
+          <span class="pill">92 道真题</span>
+          <span class="pill">4 套期末卷</span>
+          <span class="pill">KaTeX 公式</span>
+          <span class="pill">限时模拟</span>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-meta"><span id="stat-fubian">已评 0 / 92 题</span><span id="err-fubian">错题 0</span></div>
+          <div class="prog-bar"><div class="prog-fill" id="bar-fubian"></div></div>
+          <div class="card-actions">
+            <a class="btn-card btn-card-main" href="./fubian/">进入复变刷题 →</a>
+            <a class="btn-card btn-card-sub" href="./fubian/#papers">期末卷</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="course-card theme-mayuan">
+        <div class="course-top">
+          <span class="course-icon" aria-hidden="true">马</span>
+          <span class="badge badge-sage">MT20300</span>
+        </div>
+        <div>
+          <div class="course-code">思想政治理论课 · 马克思主义基本原理</div>
+          <h3>马原刷题站</h3>
+        </div>
+        <p class="course-desc">收录 2013 秋至 2025 春七套历年 A 卷（229 题）及考前冲刺 101 题，单多选自动判分，提供 16 组高频近题对照练习与主观题要点自评。</p>
+        <div class="pill-row">
+          <span class="pill">330 道题</span>
+          <span class="pill">7 套历年 A 卷</span>
+          <span class="pill">16 组高频题</span>
+          <span class="pill">考前冲刺</span>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-meta"><span id="stat-mayuan">已评 0 / 330 题</span><span id="err-mayuan">错题 0</span></div>
+          <div class="prog-bar"><div class="prog-fill" id="bar-mayuan"></div></div>
+          <div class="card-actions">
+            <a class="btn-card btn-card-main" href="./mayuan/">进入马原刷题 →</a>
+            <a class="btn-card btn-card-sub" href="./mayuan/#sprint">考前冲刺</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <div class="section-head">
+      <h2>数电考前冲刺直达</h2>
+      <span>结合教材、近十年真题与课程复习重点整理</span>
+    </div>
+    <section class="quick-strip" aria-label="快捷入口">
+      <a class="quick-item" href="./digital/#focus">
+        <strong>期末考前重点 & 答题规范</strong>
+        <span>免计算器列式规范、教材两处规范辨析、术语防错与 21 道特训题</span>
+      </a>
+      <a class="quick-item" href="./digital/#papers">
+        <strong>100 分冲刺模拟卷 A / B</strong>
+        <span>120 分钟闭卷倒计时，保底 85+ 母题卷与 95+ 易错压轴卷</span>
+      </a>
+      <a class="quick-item" href="./digital/#topics">
+        <strong>42 个考点考频榜 & 10 处勘误</strong>
+        <span>三星 17 高频 / 二星 15 重点直达原题，避开旧版纸质解析错解</span>
+      </a>
+      <a class="quick-item" href="./digital/#cheatsheet">
+        <strong>考前 20 分钟一页纸急救包</strong>
+        <span>全书公式墙、10 颗 MSI 芯片引脚速查、8 条防丢分红线与 10 题热身</span>
+      </a>
+    </section>
+  </main>
+
+  <footer class="shell">
+    <span>通信学院刷题网站 · 重庆大学微电子与通信工程学院</span>
+    <span>纯静态部署于 GitHub Pages · 所有刷题进度仅保存在当前浏览器本地</span>
+  </footer>
+
+  <script>
+    (function () {
+      function readResults(key) {
+        try {
+          var raw = JSON.parse(localStorage.getItem(key) || '{}');
+          var res = raw.results || {};
+          var keys = Object.keys(res);
+          var missed = keys.filter(function (k) { return res[k] && res[k].status === 'missed'; }).length;
+          return { done: keys.length, missed: missed };
+        } catch (e) {
+          return { done: 0, missed: 0 };
+        }
+      }
+      var items = [
+        { id: 'digital', key: 'digital-cqu-practice:v2', total: 324 },
+        { id: 'fubian', key: 'math20050-practice:v1', total: 92 },
+        { id: 'mayuan', key: 'mayuan-practice:v1', total: 330 },
+      ];
+      var grand = 0;
+      items.forEach(function (item) {
+        var r = readResults(item.key);
+        grand += r.done;
+        var pct = Math.min(100, Math.round((r.done / item.total) * 100));
+        var st = document.getElementById('stat-' + item.id);
+        var er = document.getElementById('err-' + item.id);
+        var br = document.getElementById('bar-' + item.id);
+        if (st) st.textContent = '已评 ' + r.done + ' / ' + item.total + ' 题';
+        if (er) er.textContent = '错题 ' + r.missed;
+        if (br) br.style.width = pct + '%';
+      });
+      var td = document.getElementById('total-done');
+      if (td) td.textContent = String(grand);
+    })();
+  </script>
 </body>
 </html>

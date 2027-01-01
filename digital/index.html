@@ -3,35 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="数字电子技术期末复习。八个专题、公式速查和 36 道原创例题，按上传串讲、教材和习题辅导标注出处。">
-  <title>数电复习站</title>
-  <link rel="stylesheet" href="./style.css">
-  <script defer src="./lessons.js"></script>
-  <script defer src="./exercises.js"></script>
-  <script defer src="./app.js"></script>
+  <meta name="description" content="重庆大学微电子与通信工程学院刷题网站·数字电路刷题与考前复习站：收录 10 套历年期末真题、2 套 100 分全真模拟卷、49 道阎石第 6 版教材作业、期末重点特训与 42 考点速查。">
+  <title>数电刷题与复习 · 通信学院刷题网站</title>
+  <link rel="icon" href="../favicon.png" type="image/png">
+  <link rel="stylesheet" href="../vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="./style.css?v=5">
+  <script defer src="../vendor/katex/katex.min.js"></script>
+  <script defer src="./data/bank.js?v=4"></script>
+  <script defer src="./data/lecture.js?v=4"></script>
+  <script defer src="./lessons.js?v=2"></script>
+  <script defer src="./exercises.js?v=2"></script>
+  <script defer src="./app.js?v=5"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">跳到内容</a>
+  <a class="skip-link" href="#main-content">跳到正文</a>
   <header class="topbar">
     <div class="shell topbar-inner">
       <a class="brand" href="#home">
         <span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
-        数电复习站
+        <span>数电刷题站 <small>通信学院 · 数字电子技术 II</small></span>
       </a>
       <nav aria-label="主要导航">
-        <a href="#home" data-nav="home">章节复习</a>
-        <a href="#practice" data-nav="practice">原创例题</a>
-        <a href="#formulas" data-nav="formulas">公式速查</a>
-        <a class="course-link" href="../">复变刷题</a>
-        <a class="course-link" href="../mayuan/">马原刷题</a>
+        <a href="#home" data-nav="home">大厅</a>
+        <a href="#bank" data-nav="bank">全能题库</a>
+        <a href="#papers" data-nav="papers">真题与模拟</a>
+        <a href="#topics" data-nav="topics">专项与42考点</a>
+        <a href="#focus" data-nav="lecture">考前重点</a>
+        <a href="#cheatsheet" data-nav="cheatsheet">公式与速查</a>
+        <a href="#mistakes" data-nav="mistakes">错题本 <span id="mistake-count" hidden></span></a>
+        <a class="course-link" href="../">学院大厅</a>
+        <a class="course-link" href="../fubian/">复变</a>
+        <a class="course-link" href="../mayuan/">马原</a>
       </nav>
     </div>
   </header>
+
   <main id="main-content" class="shell page" tabindex="-1"></main>
+
   <footer class="site-footer shell">
-    <p>资料对应《数电串讲》、《数字电子技术基础（第六版）》及同版学习辅导与习题解答。</p>
-    <p>章节页所列页码均按上传 PDF 的阅读器页码。</p>
+    <span>通信学院刷题网站 · 数字电子技术 II（阎石第 6 版 + 2013–2023 历年真题 + 期末重点精编）</span>
+    <span id="storage-note">答题、错题与收藏保存在当前浏览器本地</span>
   </footer>
-  <noscript><p class="shell">请启用 JavaScript 以使用章节导航和例题判分。</p></noscript>
+
+  <dialog id="confirm-dialog" class="modal-dialog">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-detail"></p>
+      <div class="button-row modal-actions">
+        <button value="cancel" class="button button-secondary" autofocus>返回</button>
+        <button value="confirm" class="button button-primary" id="confirm-action">确认</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="img-dialog" class="img-dialog" aria-label="电路图放大预览">
+    <div class="img-dialog-bar">
+      <span id="img-dialog-caption">电路图原图</span>
+      <button type="button" class="button button-quiet" id="img-dialog-close">关闭 (Esc)</button>
+    </div>
+    <div class="img-dialog-body">
+      <img id="img-dialog-el" src="" alt="">
+    </div>
+  </dialog>
+
+  <noscript><p class="shell">请启用 JavaScript 以使用题库筛选、公式渲染、限时模拟和在线判分功能。</p></noscript>
 </body>
 </html>
