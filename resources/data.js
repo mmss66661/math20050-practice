@@ -10,6 +10,7 @@
 window.COLLEGE_RESOURCES = {
   categories: [
     { id: 'all', name: '全部资源' },
+    { id: 'opensource', name: '开源实验代码' },
     { id: 'campus', name: '校内入口' },
     { id: 'digital', name: '数字电路' },
     { id: 'fubian', name: '复变函数' },
@@ -17,6 +18,39 @@ window.COLLEGE_RESOURCES = {
     { id: 'tools', name: '硬件与实验工具' },
   ],
   items: [
+    {
+      id: 'os-analog-lab5',
+      category: 'opensource',
+      badge: 'MIT 开源',
+      badgeKind: 'green',
+      title: '模电实验五 · 非正弦波发生器（Multisim 14 + 焊接指南）',
+      url: './labs.html#analog',
+      external: false,
+      desc: '开源最终版 Multisim 仿真文件（非正弦波发射电路最终版本.ms14），附滞回比较器+积分器四波形说明与单面洞洞板布局布线、焊接要点，支持站内一键下载。',
+      tags: ['模电实验五', 'Multisim', '非正弦波', '直接下载'],
+    },
+    {
+      id: 'os-digital-fpga',
+      category: 'opensource',
+      badge: 'MIT 开源',
+      badgeKind: 'green',
+      title: '数电实验一～八 · DE10-Lite MAX 10 FPGA 全套源码（35 个工程）',
+      url: './labs.html#digital',
+      external: false,
+      desc: '按讲义逐实验整理实验一至八内容导航与引脚说明，开源实验二至八全部洁净 Quartus 源码（.bdf/.v/.vhd/.qsf/.mif）与 VHDL 分频译码参考，支持一键打包下载 ZIP。',
+      tags: ['数电实验', 'MAX 10', 'Quartus', 'Verilog/VHDL'],
+    },
+    {
+      id: 'os-github-labs',
+      category: 'opensource',
+      badge: 'GitHub 仓库',
+      badgeKind: 'blue',
+      title: 'GitHub 开源仓库：cqu-comm-labs-opensource',
+      url: 'https://github.com/mmss66661/cqu-comm-labs-opensource',
+      external: true,
+      desc: '独立托管模电实验五非正弦波发生器与数电实验二至八全部 FPGA 工程源码，支持 Git Clone、在线浏览文件树与提 Issue 交流。',
+      tags: ['GitHub', '开源仓库', 'MIT 协议'],
+    },
     {
       id: 'cqu-comm-portal',
       category: 'campus',

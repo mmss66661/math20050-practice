@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="重庆大学通信工程学院模电实验五非正弦波发生器（Multisim 14）与数电实验一至八 MAX 10 FPGA 完整源码开源专区。">
+  <title>开源实验源码专区 · 通信学院刷题网站</title>
+  <link rel="icon" href="../favicon.png" type="image/png">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172335;
+      --muted: #536376;
+      --bg: #f3f6f8;
+      --paper: #ffffff;
+      --line: #dbe4ec;
+      --navy: #142735;
+      --lime: #cdf28b;
+      --teal: #0b6454;
+      --teal-dark: #074b3e;
+      --pale: #e7f5ef;
+      --amber-bg: #fff5df;
+      --amber: #7c5112;
+      --blue-bg: #ebf3ff;
+      --blue: #1e4b8f;
+      --radius: 18px;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--bg); line-height: 1.68; min-width: 300px; font-size: 15px; }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, p { margin: 0; }
+    code { font-family: "Cascadia Mono", Consolas, monospace; background: #edf3f7; color: #0e4c44; padding: 1px 5px; border-radius: 5px; font-size: .87em; }
+    .shell { width: min(1160px, calc(100% - 44px)); margin-inline: auto; }
+
+    .topbar { position: sticky; top: 0; z-index: 10; background: rgba(249,251,252,.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    .topbar-inner { min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 7px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 850; font-size: 1.03rem; }
+    .brand-mark { width: 36px; height: 36px; border-radius: 10px; background: var(--navy); color: var(--lime); display: grid; place-items: center; font-weight: 900; font-size: .92rem; }
+    .brand small { display: block; color: var(--muted); font-size: .7rem; font-weight: 700; }
+    nav { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    nav a { padding: 7px 11px; border-radius: 9px; font-size: .85rem; font-weight: 720; color: var(--muted); }
+    nav a:hover, nav a[aria-current="page"] { background: var(--pale); color: var(--teal); }
+    .course-link { box-shadow: inset 0 0 0 1px var(--line); }
+
+    main { padding-block: 26px 56px; }
+    .hero {
+      background: linear-gradient(135deg, #132635 0%, #19384a 58%, #0f4c44 100%);
+      color: #f4fafc; border-radius: 24px; padding: 32px;
+      display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(240px, .7fr); gap: 22px; align-items: center;
+    }
+    .eyebrow { display: inline-block; padding: 3px 10px; border-radius: 99px; background: rgba(205,242,139,.15); color: var(--lime); font-size: .76rem; font-weight: 800; letter-spacing: .05em; }
+    .hero h1 { font-size: clamp(1.75rem, 3.6vw, 2.55rem); margin: 10px 0 10px; letter-spacing: -.03em; }
+    .hero p { color: #c4d7e2; font-size: .94rem; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 41px; padding: 8px 16px; border-radius: 10px; font-weight: 760; font-size: .88rem; border: 1px solid transparent; }
+    .btn-lime { background: var(--lime); color: var(--navy); }
+    .btn-lime:hover { background: #dcff9f; }
+    .btn-ghost { background: rgba(255,255,255,.09); color: #fff; border-color: rgba(255,255,255,.24); }
+    .btn-ghost:hover { background: rgba(255,255,255,.17); }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-secondary { background: var(--paper); color: var(--teal); border-color: #c5dbd5; }
+    .btn-secondary:hover { background: var(--pale); }
+    .hero-side { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 16px; padding: 16px 18px; display: grid; gap: 9px; font-size: .85rem; color: #d1e3ec; }
+    .hero-side strong { color: var(--lime); }
+
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 30px 0 13px; }
+    .section-head h2 { font-size: 1.4rem; }
+    .section-head span { color: var(--muted); font-size: .87rem; }
+
+    .panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; }
+    .panel + .panel { margin-top: 14px; }
+    .badge { display: inline-flex; align-items: center; border-radius: 6px; padding: 2px 8px; font-size: .75rem; font-weight: 760; background: var(--pale); color: var(--teal); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+    .subcard { background: #f8fbfc; border: 1px solid var(--line); border-radius: 14px; padding: 15px 17px; }
+    .subcard h3 { font-size: 1rem; margin-bottom: 8px; color: var(--navy); }
+    .subcard ul, .subcard ol { margin: 0; padding-left: 1.25rem; font-size: .88rem; color: #364b5c; }
+    .subcard li + li { margin-top: 5px; }
+
+    .lab-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-top: 14px; }
+    .lab-card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 17px 19px; display: flex; flex-direction: column; gap: 8px; }
+    .lab-card:hover { border-color: #7eb4a5; box-shadow: 0 6px 18px rgba(11,100,84,.07); }
+    .lab-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .lab-card h3 { font-size: 1.05rem; }
+    .lab-card p { font-size: .87rem; color: #3e5263; }
+    .lab-meta { font-size: .81rem; color: var(--muted); }
+    .lab-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lab-link { color: var(--teal); font-weight: 780; font-size: .85rem; }
+    .lab-link:hover { text-decoration: underline; }
+
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: .87rem; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+    thead th { background: var(--pale); color: var(--teal-dark); }
+
+    footer { margin-top: 38px; border-top: 1px solid var(--line); padding-block: 16px 26px; color: var(--muted); font-size: .79rem; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    @media (max-width: 860px) {
+      .hero, .grid-2, .lab-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .shell { width: calc(100% - 26px); }
+      .hero, .panel { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">源</span>
+        <span>开源实验专区 <small>通信学院刷题网站 · 资源共享</small></span>
+      </a>
+      <nav aria-label="主要导航">
+        <a href="./labs.html" aria-current="page">开源实验</a>
+        <a href="./">资源共享</a>
+        <a class="course-link" href="../">学院大厅</a>
+        <a class="course-link" href="../digital/">数电刷题</a>
+        <a class="course-link" href="../fubian/">复变</a>
+        <a class="course-link" href="../mayuan/">马原</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">MIT License · 开源学习参考</span>
+        <h1>模电 &amp; 数电课程实验开源合集</h1>
+        <p>完整开源<strong>模电实验五（非正弦波发生器 Multisim 14 仿真）</strong>与<strong>数电实验一至八（DE10-Lite MAX 10 FPGA / Quartus 全套 35 项工程源码）</strong>，支持站内直接一键下载，也可前往独立 GitHub 仓库在线浏览、Clone 或 Star。</p>
+        <div class="btn-row">
+          <a class="btn btn-lime" href="https://github.com/mmss66661/cqu-comm-labs-opensource" target="_blank" rel="noopener noreferrer">前往 GitHub 开源仓库 ↗</a>
+          <a class="btn btn-ghost" href="#analog">模电 · 非正弦波发生器</a>
+          <a class="btn btn-ghost" href="#digital">数电 · FPGA 实验源码</a>
+        </div>
+      </div>
+      <aside class="hero-side">
+        <div><strong>独立开源仓库</strong>：<code>mmss66661/cqu-comm-labs-opensource</code></div>
+        <div><strong>模电实验五</strong>：<code>非正弦波发射电路最终版本.ms14</code>（280 KB）</div>
+        <div><strong>数电 FPGA 全套</strong>：Lab 2–8 共 247 个洁净源码文件（ZIP 仅 183 KB）</div>
+        <div><strong>开发环境</strong>：Multisim 14+ / Quartus Prime 17–19 / DE10-Lite</div>
+      </aside>
+    </section>
+
+    <!-- Section 1: Analog Lab 5 -->
+    <div class="section-head" id="analog">
+      <h2>一、模电实验五 · 非正弦波发生器设计与调试</h2>
+      <span>Multisim 14 最终仿真电路 + 单面洞洞板布局布线与焊接要点</span>
+    </div>
+
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+        <div>
+          <span class="badge badge-amber">模电实验五</span>
+          <span class="badge">NI Multisim 14+</span>
+          <h3 style="margin-top:8px;font-size:1.18rem">非正弦波发射电路最终版本.ms14</h3>
+          <p style="margin-top:6px;color:#3e5263;max-width:740px;font-size:.9rem">以滞回比较器与积分电路构成闭环自激振荡核心，通过调节充放电对称性即可输出方波、矩形波、三角波与锯齿波；配合输出级幅度调节与跟随缓冲，适合课程实验单面板实操与 Multisim 波形验证。</p>
+        </div>
+        <div class="btn-row" style="margin-top:0">
+          <a class="btn btn-primary" href="./downloads/%E9%9D%9E%E6%AD%A3%E5%BC%A6%E6%B3%A2%E5%8F%91%E5%B0%84%E7%94%B5%E8%B7%AF%E6%9C%80%E7%BB%88%E7%89%88%E6%9C%AC.ms14" download="非正弦波发射电路最终版本.ms14">⬇ 直接下载 .ms14（280 KB）</a>
+          <a class="btn btn-secondary" href="https://github.com/mmss66661/cqu-comm-labs-opensource/tree/main/analog-lab5-non-sinusoidal-generator" target="_blank" rel="noopener noreferrer">GitHub 目录 ↗</a>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="subcard">
+          <h3>单面洞洞板布局与布线核心要点</h3>
+          <ol>
+            <li><strong>先分区再摆件</strong>：按功能划分方波区、积分/锯齿波区与输出区，信号链路清晰；</li>
+            <li><strong>核心芯片居中 + 必加芯片座</strong>：集成运放先焊 DIP 插槽再插芯片，避免高温损坏且方便替换；</li>
+            <li><strong>左侧公共电源与地线</strong>：建立统一电源/地轨（插针引出并标清极性），各单元就近接电源与地；</li>
+            <li><strong>布线顺序</strong>：以运放为中心，先布输入端信号线，再布输出端信号线，最后连输出到输入的反馈支路；</li>
+            <li><strong>预留测试点</strong>：关键中间节点与输入输出端可加插针作断点或测试点，方便示波器调试。</li>
+          </ol>
+        </article>
+        <article class="subcard">
+          <h3>电烙铁养护与可靠焊接检查清单</h3>
+          <ul>
+            <li><strong>工作温度</strong>：电烙铁控制在 <strong>250～300℃</strong>，初次使用先镀锡并用松香清洗养护防氧化；</li>
+            <li><strong>松香助焊</strong>：改善焊锡浸润效果，减少虚焊、毛刺与氧化；</li>
+            <li><strong>元器件安装</strong>：电阻/电容注意立式与卧式排布整齐，可调电位器认清固定端与调整端；</li>
+            <li><strong>焊点验收</strong>：光亮圆润、无多余焊渣、无相邻焊盘桥连短路；上电前必用万用表低阻/蜂鸣档复核电源与地无短路。</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 2: Digital Labs 1-8 -->
+    <div class="section-head" id="digital">
+      <h2>二、数电实验一至八 · DE10-Lite（MAX 10 FPGA）全套源码与讲义内容导航</h2>
+      <span>目标器件 MAX 10 <code>10M50DAF484C7G</code> · 覆盖 35 个 Quartus 工程配置</span>
+    </div>
+
+    <section class="panel" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+        <div>
+          <span class="badge">数电实验二至八全套</span>
+          <span class="badge badge-blue">247 个洁净源码文件 · 零缓存</span>
+          <h3 style="margin-top:8px;font-size:1.15rem">cqu-digital-labs-fpga-lab2-to-lab8.zip</h3>
+          <p style="margin-top:5px;color:#3e5263;font-size:.89rem">内含 <code>lab2</code>～<code>lab8</code> 全部 <code>.bdf / .bsf / .v / .vhd / .qpf / .qsf / .mif / .sdc</code>、<code>manifest.json</code> 及 VHDL 分频/译码参考模块。解压至<strong>纯英文路径</strong>即可用 Quartus Prime 17–19 打开编译。</p>
+        </div>
+        <div class="btn-row" style="margin-top:0">
+          <a class="btn btn-primary" href="./downloads/cqu-digital-labs-fpga-lab2-to-lab8.zip" download>⬇ 一键下载全套 FPGA 源码 ZIP（183 KB）</a>
+          <a class="btn btn-secondary" href="https://github.com/mmss66661/cqu-comm-labs-opensource/tree/main/digital-labs-fpga" target="_blank" rel="noopener noreferrer">GitHub 源码目录 ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="lab-grid" aria-label="数电实验一至八明细">
+      <article class="lab-card">
+        <div class="lab-top"><span class="badge badge-amber">实验一 · 实体芯片测试</span><span class="lab-meta">无 FPGA 工程</span></div>
+        <h3>数字逻辑芯片参数测试实验</h3>
+        <p>利用实验板、双踪示波器、函数信号发生器与稳压电源，测试 <code>SN74LS00N</code>（TTL 与非门逻辑功能与传输延时）、<code>SN7406N</code>（OC 门并联线与）与 <code>CD74HC125E</code>（CMOS 三态缓冲门高阻态输出）。</p>
+        <div class="lab-foot">
+          <span class="lab-meta">实体板实测 · 1 kHz 0–5 V 方波</span>
+          <a class="lab-link" href="../digital/#practice/ch-ch3">刷第 3 章门电路题 →</a>
+        </div>
+      </article>
+
+      <article class="lab-card">
+        <div class="lab-top"><span class="badge">实验二 · lab2/</span><span class="lab-meta">3 个顶层工程</span></div>
+        <h3>EDA 软硬件开发环境使用实验</h3>
+        <p>熟悉 Quartus 原理图输入流程、波形仿真与 DE10-Lite 下载验证；依次实现 4 种基本逻辑门（<code>basic_gates</code>）、仅用 XNOR/NOR 的平面全加器（<code>full_adder_flat</code>）与层次化全加器（<code>full_adder_hier</code>）。</p>
+        <div class="lab-foot">
+          <span class="lab-meta">输入 A/B/CI=C11/D12/C12 · 输出 S/CO=A9/A10</span>
+          <a class="lab-link" href="https://github.com/mmss66661/cqu-comm-labs-opensource/tree/main/digital-labs-fpga/lab2" target="_blank" rel="noopener noreferrer">查看 lab2 源码 ↗</a>
+        </div>
+      </article>
+
+      <article class="lab-card">
+        <div class="lab-top"><span class="badge">实验三 · lab3/</span><span class="lab-meta">7 个工程配置</span></div>
+        <h3>组合逻辑电路分析与设计实验</h3>
+        <p>掌握 <code>74LS138</code> 3-8 译码器、<code>74LS151</code> 数据选择器、<code>74LS148</code> 优先编码器（16-4 级联）及慢时钟分频；实现译码全加器（<code>74138_test2</code>）、4 变量函数与 <strong>8 通道数字传输系统</strong>（<code>transmission8</code>）。</p>
+        <div class="lab-foot">
+          <span class="lab-meta">GPIO[1]=W10 输入 D0（限 0–3.3 V）· GPIO[0]=V10 输出 Y0</span>
+          <a class="lab-link" href="https://github.com/mmss66661/cqu-comm-labs-opensource/tree/main/digital-labs-fpga/lab3" target="_blank" rel="noopener noreferrer">查看 lab3 源码 ↗</a>
+        </div>
+      </article>
+
+      <article class="lab-card">
+        <div class="lab-top"><span class="badge">实验四 · lab4/</span><span class="lab-meta">10 个工程配置</span></div>
+        <h3>时序逻辑电路分析与设计实验</h3>
+        <p>验证 <code>74LS194</code> 双向移位寄存器（<code>shift194</code>）、<code>74LS160/161</code> 清零置数使能对比（<code>counter_compare</code>），结合 1 Hz 分频与 7447 译码实现模 6、模 10、<strong>模 60（00～59）</strong> 与 <strong>模 12（00～11）</strong> 两位数码管显示计数器。</p>
+        <div class="lab-foot">
+          <span class="lab-meta">CLK_50M=P11 · SW9=F15 低有效复位 · HEX0/HEX1</span>
+          <a class="lab-link" href="https://github.com/mmss66661/cqu-comm-labs-opensource/tree/main/digital-labs-fpga/lab4" target="_blank" rel="noopener noreferrer">查看 lab4 源码 ↗</a>
+        </div>
+      </article>
+
+      <article class="lab-card">
+        <div class="lab-top"><span class="badge">实验五 · lab5/</span><span class="lab-meta">6 个工程配置</span></div>
+        <h3>触发器电路分析与应用实验</h3>
+        <p>测试 <code>74LS74</code> 上升沿 D 触发器与 <code>74LS112</code> 下降沿 JK 触发器逻辑功能，完成 JK→D、JK→T 转换；构建 4 级 D 触发器<strong>按键去抖动电路</strong>（<code>keyin</code>）及双路按键 4 位数码管脉冲计数顶层（<code>exp5_top</code>）。</p>
+        <div class="lab-foot">
+          <span class="lab-meta">KEY0=W5 · KEY1=AA15 · 50 MHz→50 Hz 消抖分频</span>
+          <a class="lab-link" href="https://github.com/mmss66661/cqu-comm-labs-opensource/tree/main/digital-labs-fpga/lab5" target="_blank" rel="noopener noreferrer">查看 lab5 源码 ↗</a>
+        </div>
+      </article>
+
+      <article class="lab-card">
+        <div class="lab-top"><span class="badge">实验六 · lab6/</span><span class="lab-meta">6 个工程配置 + MIF</span></div>
+        <h3>FPGA 片上存储器应用实验</h3>
+        <p>必做任务：调用硬核 <code>ALTPLL</code>（50 MHz→10 MHz）+ 模 200 地址计数器 + <code>ROM:1-PORT</code>（<code>ROMsin.mif</code>）输出 <strong>50 kHz 数字正弦波</strong>（SignalTap 补码曲线观测）；选做完整 <strong>RAM 电子琴</strong>（<code>ram_piano</code>）。</p>
+        <div class="lab-foot">
+          <span class="lab-meta">电子琴 SW[7:0] 低有效 · spk_L=Y8 · spk_R=Y7</span>
+          <a class="lab-link" href="https://github.com/mmss66661/cqu-comm-labs-opensource/tree/main/digital-labs-fpga/lab6" target="_blank" rel="noopener noreferrer">查看 lab6 源码 ↗</a>
+        </div>
+      </article>
+
+      <article class="lab-card">
+        <div class="lab-top"><span class="badge">实验七 · lab7/</span><span class="lab-meta">AD9280 8-bit ADC</span></div>
+        <h3>ADC 应用实验</h3>
+        <p>面向 <strong>AD9280</strong>（8 位、最高 32 MSPS、板上 0～+2 V 调理输入）设计 5 MHz 时钟驱动与 8 位并行采集锁存接口（<code>adc_top</code>），结合 SignalTap II 采集模拟输入波形并分析量化误差与采样定理。</p>
+        <div class="lab-foot">
+          <span class="lab-meta">AD_CLK=AA2 (5 MHz) · AD_DATA[7:0]=AB2~Y6</span>
+          <a class="lab-link" href="https://github.com/mmss66661/cqu-comm-labs-opensource/tree/main/digital-labs-fpga/lab7" target="_blank" rel="noopener noreferrer">查看 lab7 源码 ↗</a>
+        </div>
+      </article>
+
+      <article class="lab-card">
+        <div class="lab-top"><span class="badge">实验八 · lab8/</span><span class="lab-meta">AD9708 + DCFIFO</span></div>
+        <h3>DAC 应用与 ADC-DAC 综合系统实验</h3>
+        <p>面向 <strong>AD9708</strong>（8 位、125 MSPS、-1～+1 V 输出）实现 10 MHz / 200 点 <strong>50 kHz 正弦 DAC 数字源</strong>（<code>dac_top</code>），并利用 64 字节异步 <code>DCFIFO</code> 搭建 <strong>AD9280 → FIFO → AD9708</strong> 完整数模闭环桥接（<code>adc_dac_bridge</code>）。</p>
+        <div class="lab-foot">
+          <span class="lab-meta">DA_CLK=V10（相对更新时钟反相）· DA_DATA[7:0]=W10~W6</span>
+          <a class="lab-link" href="https://github.com/mmss66661/cqu-comm-labs-opensource/tree/main/digital-labs-fpga/lab8" target="_blank" rel="noopener noreferrer">查看 lab8 源码 ↗</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel" style="margin-top:16px">
+      <h3 style="font-size:1.04rem;margin-bottom:8px">补充：独立 VHDL 分频器与七段数码管译码参考（<code>exp3-vhdl-reference/</code>）</h3>
+      <p style="font-size:.88rem;color:#3e5263">同步附带 <code>divm.vhd</code>（1 Hz）、<code>divm5.vhd</code>（5 Hz）、<code>divm10.vhd</code>（10 Hz）时钟分频器与 <code>hex7seg.vhd</code>（共阴极七段数码管译码器）及其 <code>.bsf</code> 原理图符号，方便在原理图工程中直接例化调用。
+        <a class="lab-link" href="https://github.com/mmss66661/cqu-comm-labs-opensource/tree/main/digital-labs-fpga/exp3-vhdl-reference" target="_blank" rel="noopener noreferrer" style="margin-left:6px">查看 VHDL 参考目录 ↗</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="shell">
+    <span>通信学院刷题网站 · 模电与数电实验开源专区（MIT License）</span>
+    <span>仅供学习交流与调试参考，请结合本人实测数据独立完成实验报告</span>
+  </footer>
+</body>
+</html>
