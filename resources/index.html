@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="通信学院刷题网站·资源共享栏目：集中整理校内官方入口、数字电路/复变/马原复习专题、开源仿真工具及原创学习资料。">
+  <title>资源共享 · 通信学院刷题网站</title>
+  <link rel="icon" href="../favicon.png" type="image/png">
+  <script defer src="./data.js?v=1"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172335;
+      --muted: #536376;
+      --bg: #f3f6f8;
+      --paper: #ffffff;
+      --line: #dbe4ec;
+      --navy: #142735;
+      --lime: #cdf28b;
+      --teal: #0b6454;
+      --teal-dark: #074b3e;
+      --pale: #e7f5ef;
+      --amber-bg: #fff5df;
+      --amber: #7c5112;
+      --blue-bg: #ebf3ff;
+      --blue: #1e4b8f;
+      --radius: 18px;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--bg); line-height: 1.66; min-width: 300px; font-size: 15px; }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, p { margin: 0; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(1160px, calc(100% - 44px)); margin-inline: auto; }
+
+    .topbar { position: sticky; top: 0; z-index: 10; background: rgba(249,251,252,.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    .topbar-inner { min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding-block: 7px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 850; font-size: 1.04rem; }
+    .brand-mark { width: 36px; height: 36px; border-radius: 10px; background: var(--navy); color: var(--lime); display: grid; place-items: center; font-weight: 900; font-size: .95rem; }
+    .brand small { display: block; color: var(--muted); font-size: .7rem; font-weight: 700; }
+    nav { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    nav a { padding: 7px 12px; border-radius: 9px; font-size: .86rem; font-weight: 720; color: var(--muted); }
+    nav a:hover, nav a[aria-current="page"] { background: var(--pale); color: var(--teal); }
+    .course-link { box-shadow: inset 0 0 0 1px var(--line); }
+
+    main { padding-block: 26px 54px; }
+    .hero {
+      background: linear-gradient(135deg, #132635 0%, #1a3a4c 60%, #114b44 100%);
+      color: #f4fafc; border-radius: 24px; padding: 30px 32px;
+      display: flex; align-items: center; justify-content: space-between; gap: 22px; flex-wrap: wrap;
+    }
+    .eyebrow { display: inline-block; padding: 3px 10px; border-radius: 99px; background: rgba(205,242,139,.15); color: var(--lime); font-size: .76rem; font-weight: 800; letter-spacing: .05em; }
+    .hero h1 { font-size: clamp(1.75rem, 3.6vw, 2.55rem); margin: 10px 0 8px; letter-spacing: -.03em; }
+    .hero p { color: #c4d7e2; max-width: 680px; font-size: .93rem; }
+
+    .toolbar { margin-top: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 12px; }
+    .search-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .search-row input { flex: 1; min-width: 220px; min-height: 40px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fbfdfe; color: var(--ink); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 39px; padding: 7px 14px; border-radius: 10px; font-weight: 750; font-size: .86rem; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+    .btn:hover { background: #edf3f7; }
+    .btn-primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-active { background: var(--navy); color: var(--lime); border-color: var(--navy); }
+
+    .tab-bar { display: flex; gap: 7px; flex-wrap: wrap; }
+    .tab-btn { padding: 6px 13px; border-radius: 9px; border: 1px solid var(--line); background: #f7fafc; color: var(--muted); font-weight: 720; font-size: .84rem; }
+    .tab-btn.active { background: var(--navy); color: var(--lime); border-color: var(--navy); }
+
+    .meta-line { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 16px 0 12px; color: var(--muted); font-size: .86rem; }
+    .res-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .res-card {
+      background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 18px 19px; display: flex; flex-direction: column; gap: 10px;
+      transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+    }
+    .res-card:hover { border-color: #7eb4a5; box-shadow: 0 8px 20px rgba(11,100,84,.08); transform: translateY(-1px); }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .badge { display: inline-flex; align-items: center; border-radius: 6px; padding: 2px 8px; font-size: .74rem; font-weight: 760; background: #edf3f7; color: #3a5061; }
+    .badge-green { background: var(--pale); color: var(--teal); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue); }
+    .fav-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--muted); font-size: 1rem; display: grid; place-items: center; }
+    .fav-btn.marked { color: #d38b00; border-color: #f0d08a; background: #fff9eb; }
+    .res-card h2 { font-size: 1.05rem; line-height: 1.35; }
+    .res-desc { color: var(--muted); font-size: .86rem; }
+    .tag-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag { background: #f2f5f8; color: #475b6d; padding: 2px 7px; border-radius: 6px; font-size: .74rem; font-weight: 680; }
+    .card-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .open-link { color: var(--teal); font-weight: 780; font-size: .86rem; }
+    .open-link:hover { text-decoration: underline; }
+    .host-note { color: var(--muted); font-size: .75rem; font-family: Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+
+    .builder { margin-top: 28px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+    .builder summary { font-weight: 800; color: var(--navy); cursor: pointer; font-size: 1rem; }
+    .builder-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .field { display: grid; gap: 4px; font-size: .81rem; font-weight: 730; color: var(--muted); }
+    .field input, .field select, .field textarea { border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; background: #fbfdfe; color: var(--ink); }
+    .field.full { grid-column: 1 / -1; }
+    pre.snippet { background: #142230; color: #e4f4f7; padding: 12px 14px; border-radius: 10px; overflow-x: auto; font-size: .82rem; margin: 12px 0 8px; }
+
+    .empty { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 34px; text-align: center; color: var(--muted); }
+
+    footer { margin-top: 34px; border-top: 1px solid var(--line); padding-block: 16px 26px; color: var(--muted); font-size: .79rem; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) { .res-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) {
+      .shell { width: calc(100% - 26px); }
+      .res-grid, .builder-grid { grid-template-columns: 1fr; }
+      .hero { padding: 22px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark" aria-hidden="true">资</span>
+        <span>资源共享 <small>通信学院刷题网站</small></span>
+      </a>
+      <nav aria-label="主要导航">
+        <a href="./" aria-current="page">资源共享</a>
+        <a class="course-link" href="../">学院大厅</a>
+        <a class="course-link" href="../digital/">数电刷题</a>
+        <a class="course-link" href="../fubian/">复变刷题</a>
+        <a class="course-link" href="../mayuan/">马原刷题</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">重庆大学 · 微电子与通信工程学院</span>
+        <h1>学习资源共享导航</h1>
+        <p>集中整理校内官方入口直达、本站高频复习专题、开源仿真实验工具以及个人原创共享资料。校内网入口请连接校园网或 VPN 后自行登录访问。</p>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="资源筛选">
+      <div class="search-row">
+        <input id="q" type="search" placeholder="搜索资源名称、课程或关键词（如 通信学院、Verilog、555、仿真、小脚丫）">
+        <button type="button" class="btn" id="fav-toggle" aria-pressed="false">☆ 只看收藏</button>
+        <button type="button" class="btn" id="clear-btn">清空</button>
+      </div>
+      <div class="tab-bar" id="cat-tabs"></div>
+    </section>
+
+    <div class="meta-line">
+      <span id="count-info">正在加载资源...</span>
+      <span>点击右上角 ☆ 可本地收藏常用入口</span>
+    </div>
+
+    <section id="res-host" class="res-grid" aria-label="资源卡片列表"></section>
+
+    <details class="builder">
+      <summary>＋ 站长维护工具：快速生成新资源配置代码（粘贴到 resources/data.js 即可上线）</summary>
+      <p style="margin-top:8px;color:var(--muted);font-size:.86rem">如果你整理了新的原创笔记、网盘资料或开源仓库，在下面填写后一键复制 JSON 片段，添加到仓库 <code>resources/data.js</code> 的 <code>items</code> 数组并推送即可。</p>
+      <div class="builder-grid">
+        <label class="field">资源标题<input id="b-title" placeholder="例如：模电实验 Multisim 常用模板整理"></label>
+        <label class="field">所属分类<select id="b-cat"></select></label>
+        <label class="field">资源链接 URL<input id="b-url" placeholder="https://... 或 ../digital/#focus"></label>
+        <label class="field">角标类型<select id="b-badge"><option value="原创笔记|green">原创笔记</option><option value="开源工具|neutral">开源工具</option><option value="公开文档|blue">公开文档</option><option value="校内网直达|amber">校内网直达</option></select></label>
+        <label class="field full">一句话简介<textarea id="b-desc" rows="2" placeholder="简述该资源适合用来做什么、是否有使用前提"></textarea></label>
+        <label class="field full">标签（用中文或英文逗号分隔）<input id="b-tags" placeholder="例如：模电, 原创笔记, 期末复习"></label>
+      </div>
+      <pre class="snippet" id="b-out"></pre>
+      <button type="button" class="btn btn-primary" id="b-copy">复制配置片段</button>
+      <span id="b-msg" style="margin-left:10px;font-size:.84rem;color:var(--teal);font-weight:700"></span>
+    </details>
+  </main>
+
+  <footer class="shell">
+    <span>通信学院刷题网站 · 资源共享栏目</span>
+    <span>仅收录公开链接、开源工具、官方校内入口直达及个人原创授权资料</span>
+  </footer>
+
+  <script>
+    (function () {
+      var STORE = 'comm-resources:v1';
+      var favs = {};
+      try { favs = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) { favs = {}; }
+      var activeCat = 'all';
+      var query = '';
+      var onlyFav = false;
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      function hostLabel(url, ext) {
+        if (!ext) return '站内直达';
+        try { return new URL(url).host; } catch (e) { return '外部链接'; }
+      }
+      function saveFavs() {
+        try { localStorage.setItem(STORE, JSON.stringify(favs)); } catch (e) {}
+      }
+
+      function init() {
+        var data = window.COLLEGE_RESOURCES || { categories: [], items: [] };
+        var tabsEl = document.getElementById('cat-tabs');
+        var bCat = document.getElementById('b-cat');
+
+        tabsEl.innerHTML = data.categories.map(function (c) {
+          return '<button type="button" class="tab-btn' + (c.id === activeCat ? ' active' : '') + '" data-cat="' + esc(c.id) + '">' + esc(c.name) + '</button>';
+        }).join('');
+        bCat.innerHTML = data.categories.filter(function (c) { return c.id !== 'all'; }).map(function (c) {
+          return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>';
+        }).join('');
+
+        function render() {
+          var words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+          var list = data.items.filter(function (it) {
+            if (activeCat !== 'all' && it.category !== activeCat) return false;
+            if (onlyFav && !favs[it.id]) return false;
+            if (!words.length) return true;
+            var hay = [it.title, it.desc, it.badge, (it.tags || []).join(' ')].join(' ').toLowerCase();
+            return words.every(function (w) { return hay.indexOf(w) !== -1; });
+          });
+
+          document.getElementById('count-info').textContent = '共找到 ' + list.length + ' 项资源（总收录 ' + data.items.length + ' 项）';
+          tabsEl.querySelectorAll('.tab-btn').forEach(function (btn) {
+            btn.classList.toggle('active', btn.dataset.cat === activeCat);
+          });
+          var favToggle = document.getElementById('fav-toggle');
+          favToggle.classList.toggle('btn-active', onlyFav);
+          favToggle.setAttribute('aria-pressed', String(onlyFav));
+          favToggle.textContent = (onlyFav ? '★ ' : '☆ ') + '只看收藏';
+
+          var host = document.getElementById('res-host');
+          if (!list.length) {
+            host.className = '';
+            host.innerHTML = '<div class="empty">没有匹配的资源，请更换关键词或切换分类。</div>';
+            return;
+          }
+          host.className = 'res-grid';
+          host.innerHTML = list.map(function (it) {
+            var marked = !!favs[it.id];
+            var bCls = it.badgeKind ? ' badge-' + it.badgeKind : '';
+            var targetAttr = it.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+            var linkText = it.external ? '打开外部链接 ↗' : '进入站内专题 →';
+            return '<article class="res-card">' +
+              '<div class="card-top"><span class="badge' + bCls + '">' + esc(it.badge) + '</span>' +
+              '<button type="button" class="fav-btn' + (marked ? ' marked' : '') + '" data-fav="' + esc(it.id) + '" title="' + (marked ? '取消收藏' : '收藏') + '">' + (marked ? '★' : '☆') + '</button></div>' +
+              '<h2>' + esc(it.title) + '</h2>' +
+              '<p class="res-desc">' + esc(it.desc) + '</p>' +
+              '<div class="tag-row">' + (it.tags || []).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
+              '<div class="card-foot"><a class="open-link" href="' + esc(it.url) + '"' + targetAttr + '>' + linkText + '</a>' +
+              '<span class="host-note" title="' + esc(it.url) + '">' + esc(hostLabel(it.url, it.external)) + '</span></div>' +
+              '</article>';
+          }).join('');
+        }
+
+        function updateSnippet() {
+          var title = document.getElementById('b-title').value.trim() || '示例资源标题';
+          var cat = document.getElementById('b-cat').value || 'digital';
+          var url = document.getElementById('b-url').value.trim() || 'https://example.com/';
+          var bp = document.getElementById('b-badge').value.split('|');
+          var desc = document.getElementById('b-desc').value.trim() || '资源简介与适用范围说明。';
+          var tags = document.getElementById('b-tags').value.split(/[,，]/).map(function (s) { return s.trim(); }).filter(Boolean);
+          var obj = {
+            id: cat + '-' + Date.now().toString(36).slice(-4),
+            category: cat,
+            badge: bp[0],
+            badgeKind: bp[1],
+            title: title,
+            url: url,
+            external: /^https?:\/\//i.test(url),
+            desc: desc,
+            tags: tags.length ? tags : ['学习资料'],
+          };
+          document.getElementById('b-out').textContent = JSON.stringify(obj, null, 2) + ',';
+        }
+
+        tabsEl.addEventListener('click', function (e) {
+          var b = e.target.closest('.tab-btn');
+          if (!b) return;
+          activeCat = b.dataset.cat;
+          render();
+        });
+        document.getElementById('q').addEventListener('input', function (e) { query = e.target.value; render(); });
+        document.getElementById('fav-toggle').addEventListener('click', function () { onlyFav = !onlyFav; render(); });
+        document.getElementById('clear-btn').addEventListener('click', function () {
+          query = ''; activeCat = 'all'; onlyFav = false;
+          document.getElementById('q').value = '';
+          render();
+        });
+        document.getElementById('res-host').addEventListener('click', function (e) {
+          var b = e.target.closest('[data-fav]');
+          if (!b) return;
+          var id = b.dataset.fav;
+          if (favs[id]) delete favs[id]; else favs[id] = true;
+          saveFavs();
+          render();
+        });
+
+        ['b-title', 'b-cat', 'b-url', 'b-badge', 'b-desc', 'b-tags'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', updateSnippet);
+          document.getElementById(id).addEventListener('change', updateSnippet);
+        });
+        document.getElementById('b-copy').addEventListener('click', function () {
+          var txt = document.getElementById('b-out').textContent;
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(txt).then(function () {
+              document.getElementById('b-msg').textContent = '已复制，粘贴到 resources/data.js 即可！';
+              setTimeout(function () { document.getElementById('b-msg').textContent = ''; }, 2600);
+            });
+          }
+        });
+
+        updateSnippet();
+        render();
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
+</body>
+</html>
