@@ -149,12 +149,71 @@
     .quick-item strong { font-size: .92rem; color: var(--navy); }
     .quick-item span { font-size: .79rem; color: var(--muted); }
 
+    /* Star support banner */
+    .star-card {
+      background: linear-gradient(135deg, #131c29 0%, #1b2838 55%, #232734 100%);
+      color: #f3f7fb; border: 1px solid #354457; border-radius: 24px;
+      padding: 28px 30px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 24px; align-items: center; box-shadow: 0 14px 32px rgba(16, 28, 44, .12);
+    }
+    .star-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px;
+      background: rgba(250, 204, 21, .14); color: #fde047; border: 1px solid rgba(250, 204, 21, .3);
+      font-size: .77rem; font-weight: 800; letter-spacing: .04em;
+    }
+    .star-copy h3 { font-size: clamp(1.32rem, 2.5vw, 1.72rem); margin: 12px 0 10px; line-height: 1.28; letter-spacing: -.02em; }
+    .star-copy h3 span { color: #fde047; }
+    .star-copy p { color: #c7d4e2; font-size: .91rem; }
+    .star-steps {
+      margin: 14px 0 0; padding: 11px 14px; border-radius: 12px;
+      background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1);
+      font-size: .82rem; color: #dbe6f2; line-height: 1.65;
+    }
+    .star-steps strong { color: #fde047; }
+    .star-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .btn-star {
+      background: #facc15; color: #161d29; border-color: #facc15;
+    }
+    .btn-star:hover { background: #fde047; transform: translateY(-1px); }
+    .star-count {
+      display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px;
+      background: rgba(19, 28, 41, .15); font-size: .78rem; font-weight: 850; font-variant-numeric: tabular-nums;
+    }
+    .btn-ghost .star-count { background: rgba(255, 255, 255, .16); color: #fde047; }
+    .star-figure {
+      margin: 0; background: #0d1117; border: 1px solid rgba(250, 204, 21, .35);
+      border-radius: 16px; padding: 8px; overflow: hidden; cursor: zoom-in;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .star-figure:hover { transform: translateY(-2px); border-color: #fde047; box-shadow: 0 12px 28px rgba(0, 0, 0, .35); }
+    .star-figure img { display: block; width: 100%; height: auto; border-radius: 10px; }
+    .star-figure figcaption {
+      margin-top: 8px; padding: 0 4px 2px; font-size: .78rem; color: #aebccb;
+      display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .star-figure figcaption strong { color: #fde047; }
+
+    dialog.lightbox {
+      width: min(1160px, calc(100vw - 28px)); max-height: calc(100vh - 28px);
+      padding: 12px; border: 1px solid #354457; border-radius: 18px;
+      background: #0d1117; color: #f3f7fb; box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+    }
+    dialog.lightbox::backdrop { background: rgba(8, 13, 21, .76); backdrop-filter: blur(4px); }
+    .lightbox-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; font-size: .86rem; color: #d0dce8; }
+    .lightbox-close {
+      background: rgba(255, 255, 255, .1); color: #fff; border: 1px solid rgba(255, 255, 255, .2);
+      border-radius: 8px; padding: 5px 12px; font: inherit; font-weight: 700; cursor: pointer;
+    }
+    .lightbox-close:hover { background: rgba(255, 255, 255, .2); }
+    .lightbox img { display: block; width: 100%; max-height: calc(100vh - 108px); object-fit: contain; border-radius: 10px; }
+
     footer { margin-top: 40px; border-top: 1px solid var(--line); padding-block: 18px 28px; color: var(--muted); font-size: .8rem; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 
     @media (max-width: 960px) {
       .hero { grid-template-columns: 1fr; padding: 28px 24px; }
       .course-grid { grid-template-columns: 1fr; }
       .course-card, .course-card.span-half { grid-column: auto; }
+      .star-card { grid-template-columns: 1fr; padding: 22px 20px; }
       .quick-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 560px) {
@@ -191,7 +250,7 @@
           <a class="btn btn-lime" href="#courses">按课程浏览资源 ↓</a>
           <a class="btn btn-ghost" href="./digital/">进入数电刷题 →</a>
           <a class="btn btn-ghost" href="./resources/labs.html">开源实验源码专区</a>
-          <a class="btn btn-ghost" href="./resources/">校内入口与工具导航</a>
+          <a class="btn btn-ghost" href="#star-support">⭐ 给项目点 Star</a>
         </div>
       </div>
       <div class="hero-stats" aria-label="站内资源总览">
@@ -350,6 +409,36 @@
       </article>
     </section>
 
+    <div class="section-head" id="star-support">
+      <h2>支持本站持续更新 · 求个 GitHub Star ⭐</h2>
+      <span>免费开源维护 · 你的每一颗小星星都是更新更多学院课程的动力</span>
+    </div>
+    <section class="star-card" aria-label="GitHub 求 Star 支持">
+      <div class="star-copy">
+        <span class="star-pill">⭐ 免费开源 · 欢迎点亮 Star</span>
+        <h3>如果觉得有帮助，请去 GitHub <span>点一颗 Star</span> 支持一下！</h3>
+        <p>全站真题整理、纸质答案勘误、高清电路图重绘以及模电/数电实验源码均在 GitHub 免费开源。点亮右上角的小星星，既方便你下次收藏回访，也能鼓励项目继续收录更多通信学院专业课与实验资源！</p>
+        <div class="star-steps">
+          <strong>3 秒点亮方法：</strong>① 点击下方按钮打开 GitHub 仓库 → ② 登录 GitHub 账号 → ③ 点击页面右上角 <strong>☆ Star</strong> 按钮（如右侧红色箭头所指位置）。
+        </div>
+        <div class="star-actions">
+          <a class="btn btn-star" href="https://github.com/mmss66661/math20050-practice" target="_blank" rel="noopener noreferrer">
+            ⭐ 给主站仓库点 Star ↗ <span class="star-count" id="star-main">5+</span>
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/mmss66661/cqu-comm-labs-opensource" target="_blank" rel="noopener noreferrer">
+            ⭐ 给实验开源仓库点 Star ↗ <span class="star-count" id="star-labs" hidden></span>
+          </a>
+        </div>
+      </div>
+      <figure class="star-figure" id="star-fig" role="button" tabindex="0" aria-label="点击放大查看 GitHub 点 Star 位置示意图">
+        <img src="./assets/star-guide.png" alt="GitHub 仓库页面右上角 Star 按钮红色箭头指引截图" loading="lazy">
+        <figcaption>
+          <span><strong>指引：</strong>进入仓库后点击右上角 Star 按钮</span>
+          <span>点击图片放大 🔍</span>
+        </figcaption>
+      </figure>
+    </section>
+
     <div class="section-head">
       <h2>常用专题与共享入口直达</h2>
       <span>校内门户导航、开源 GitHub 仓库与考前冲刺速查</span>
@@ -378,6 +467,14 @@
     <span>通信学院资源共享网站 · 重庆大学微电子与通信工程学院</span>
     <span>纯静态部署于 GitHub Pages · 刷题进度保存在当前浏览器本地 · 实验源码遵循 MIT 开源协议</span>
   </footer>
+
+  <dialog id="star-img-dialog" class="lightbox" aria-label="GitHub Star 按钮指引大图">
+    <div class="lightbox-bar">
+      <span>打开 GitHub 仓库页面后，点击右上角 <strong>Star</strong> 按钮即可支持本站 ⭐</span>
+      <button type="button" class="lightbox-close" id="star-dialog-close">关闭 (Esc)</button>
+    </div>
+    <img src="./assets/star-guide.png" alt="GitHub 仓库页面右上角 Star 按钮红色箭头指引大图">
+  </dialog>
 
   <script>
     (function () {
@@ -411,6 +508,39 @@
       });
       var td = document.getElementById('total-done');
       if (td) td.textContent = String(grand);
+
+      // Star guide lightbox
+      var fig = document.getElementById('star-fig');
+      var dlg = document.getElementById('star-img-dialog');
+      var closeBtn = document.getElementById('star-dialog-close');
+      if (fig && dlg && typeof dlg.showModal === 'function') {
+        function openDlg() { dlg.showModal(); }
+        fig.addEventListener('click', openDlg);
+        fig.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDlg(); }
+        });
+        if (closeBtn) closeBtn.addEventListener('click', function () { dlg.close(); });
+        dlg.addEventListener('click', function (e) {
+          if (e.target === dlg) dlg.close();
+        });
+      }
+
+      // Live GitHub star count (graceful fallback when offline or rate-limited)
+      function loadStars(repo, elId) {
+        var el = document.getElementById(elId);
+        if (!el || typeof fetch !== 'function') return;
+        fetch('https://api.github.com/repos/' + repo, { headers: { Accept: 'application/vnd.github+json' } })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (d && typeof d.stargazers_count === 'number') {
+              el.textContent = String(d.stargazers_count);
+              el.hidden = false;
+            }
+          })
+          .catch(function () {});
+      }
+      loadStars('mmss66661/math20050-practice', 'star-main');
+      loadStars('mmss66661/cqu-comm-labs-opensource', 'star-labs');
     })();
   </script>
 </body>
