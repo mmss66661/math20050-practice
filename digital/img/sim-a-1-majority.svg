@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" width="640" height="330">
+  <rect width="640" height="330" rx="14" fill="#ffffff"/>
+  <style>text{font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;fill:#172335;}.lbl{font-size:15px;font-weight:700;}.pin{font-size:12px;font-weight:600;fill:#2b3f54;}.note{font-size:12px;fill:#475a6e;}.title{font-size:16px;font-weight:800;fill:#0b6454;}.gate{fill:#f7fbfa;stroke:#172335;stroke-width:2;}.ic{fill:#f8fbfd;stroke:#172335;stroke-width:2.2;}.wire{fill:none;stroke:#172335;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}.dot{fill:#172335;}</style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#172335"/>
+    </marker>
+  </defs>
+  <text x="320" y="30" text-anchor="middle" class="title">图 A-1　三变量组合逻辑电路（与门 + 或门）</text>
+  <!-- Inputs -->
+  <text x="68" y="88" class="lbl">B</text>
+  <text x="68" y="168" class="lbl">A</text>
+  <text x="68" y="248" class="lbl">C</text>
+  <!-- Input distribution buses -->
+  <line x1="92" y1="83" x2="128" y2="83" class="wire"/>
+  <circle cx="128" cy="83" r="3.2" class="dot"/>
+  <line x1="128" y1="83" x2="210" y2="83" class="wire" marker-end="url(#arr)"/>
+  <line x1="128" y1="83" x2="210" y2="152" class="wire" marker-end="url(#arr)"/>
+
+  <line x1="92" y1="163" x2="128" y2="163" class="wire"/>
+  <circle cx="128" cy="163" r="3.2" class="dot"/>
+  <line x1="128" y1="163" x2="210" y2="105" class="wire" marker-end="url(#arr)"/>
+  <line x1="128" y1="163" x2="210" y2="225" class="wire" marker-end="url(#arr)"/>
+
+  <line x1="92" y1="243" x2="128" y2="243" class="wire"/>
+  <circle cx="128" cy="243" r="3.2" class="dot"/>
+  <line x1="128" y1="243" x2="210" y2="174" class="wire" marker-end="url(#arr)"/>
+  <line x1="128" y1="243" x2="210" y2="247" class="wire" marker-end="url(#arr)"/>
+
+  <!-- 3 AND gates -->
+  <rect x="215" y="66" width="76" height="54" rx="5" class="gate"/>
+  <text x="253" y="99" text-anchor="middle" class="lbl">&amp;</text>
+  <rect x="215" y="136" width="76" height="54" rx="5" class="gate"/>
+  <text x="253" y="169" text-anchor="middle" class="lbl">&amp;</text>
+  <rect x="215" y="206" width="76" height="54" rx="5" class="gate"/>
+  <text x="253" y="239" text-anchor="middle" class="lbl">&amp;</text>
+
+  <!-- Wires to OR gate -->
+  <polyline points="291,93 345,93 398,148" class="wire" marker-end="url(#arr)"/>
+  <line x1="291" y1="163" x2="398" y2="163" class="wire" marker-end="url(#arr)"/>
+  <polyline points="291,233 345,233 398,178" class="wire" marker-end="url(#arr)"/>
+
+  <!-- OR gate -->
+  <rect x="403" y="134" width="84" height="58" rx="5" class="gate"/>
+  <text x="445" y="169" text-anchor="middle" class="lbl">&gt;=1</text>
+
+  <!-- Output -->
+  <line x1="487" y1="163" x2="555" y2="163" class="wire" marker-end="url(#arr)"/>
+  <text x="572" y="168" class="lbl">Y</text>
+
+  <text x="320" y="305" text-anchor="middle" class="note">注：三个两输入与门分别接入 (B,A)、(B,C)、(A,C)，经或门汇总输出 Y</text>
+</svg>

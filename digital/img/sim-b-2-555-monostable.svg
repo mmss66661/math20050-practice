@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 375" width="680" height="375">
+  <rect width="680" height="375" rx="14" fill="#ffffff"/>
+  <style>text{font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;fill:#172335;}.lbl{font-size:15px;font-weight:700;}.pin{font-size:12px;font-weight:600;fill:#2b3f54;}.note{font-size:12px;fill:#475a6e;}.title{font-size:16px;font-weight:800;fill:#0b6454;}.gate{fill:#f7fbfa;stroke:#172335;stroke-width:2;}.ic{fill:#f8fbfd;stroke:#172335;stroke-width:2.2;}.wire{fill:none;stroke:#172335;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}.dot{fill:#172335;}</style>
+  <text x="340" y="28" text-anchor="middle" class="title">图 B-2　555 单稳态触发器（R = 10 kΩ，C = 0.1 μF）</text>
+
+  <!-- VCC rail -->
+  <line x1="160" y1="62" x2="530" y2="62" class="wire"/>
+  <text x="542" y="67" class="lbl">+5 V (VCC)</text>
+
+  <!-- 555 IC -->
+  <rect x="215" y="96" width="150" height="210" rx="7" class="ic"/>
+  <text x="290" y="122" text-anchor="middle" class="lbl">555 定时器</text>
+  <text x="225" y="146" class="pin">1 GND</text>
+  <text x="225" y="196" class="pin">2 TRIG</text>
+  <text x="225" y="246" class="pin">3 OUT</text>
+  <text x="225" y="290" class="pin">4 RST</text>
+  <text x="355" y="146" text-anchor="end" class="pin">VCC 8</text>
+  <text x="355" y="196" text-anchor="end" class="pin">DIS 7</text>
+  <text x="355" y="246" text-anchor="end" class="pin">THR 6</text>
+  <text x="355" y="290" text-anchor="end" class="pin">CTL 5</text>
+
+  <!-- Pin 8 & Pin 4 to VCC -->
+  <polyline points="365,142 400,142 400,62" class="wire"/>
+  <circle cx="400" cy="62" r="3.2" class="dot"/>
+  <polyline points="215,286 160,286 160,62" class="wire"/>
+
+  <!-- Pin 1 GND -->
+  <polyline points="215,142 183,142 183,164" class="wire"/>
+  <line x1="171" y1="164" x2="195" y2="164" class="wire"/>
+  <line x1="175" y1="169" x2="191" y2="169" class="wire"/>
+  <line x1="179" y1="174" x2="187" y2="174" class="wire"/>
+
+  <!-- Pin 2 TRIG negative trigger input -->
+  <line x1="215" y1="192" x2="82" y2="192" class="wire"/>
+  <text x="52" y="197" class="lbl">uI</text>
+  <text x="115" y="182" text-anchor="middle" class="note">（负触发脉冲）</text>
+
+  <!-- Pin 3 OUT -->
+  <line x1="215" y1="242" x2="82" y2="242" class="wire"/>
+  <text x="48" y="247" class="lbl">uO</text>
+
+  <!-- R & C at x=505 -->
+  <line x1="505" y1="62" x2="505" y2="112" class="wire"/>
+  <circle cx="505" cy="62" r="3.2" class="dot"/>
+  <rect x="494" y="112" width="22" height="58" class="gate"/>
+  <text x="526" y="146" class="pin">R = 10 kΩ</text>
+  <line x1="505" y1="170" x2="505" y2="268" class="wire"/>
+
+  <!-- DIS(7) & THR(6) shorted to R-C node -->
+  <line x1="365" y1="192" x2="505" y2="192" class="wire"/>
+  <circle cx="505" cy="192" r="3.2" class="dot"/>
+  <line x1="365" y1="242" x2="505" y2="242" class="wire"/>
+  <circle cx="505" cy="242" r="3.2" class="dot"/>
+
+  <!-- C -->
+  <line x1="489" y1="268" x2="521" y2="268" class="wire"/>
+  <line x1="489" y1="277" x2="521" y2="277" class="wire"/>
+  <text x="529" y="278" class="pin">C = 0.1 μF</text>
+  <line x1="505" y1="277" x2="505" y2="320" class="wire"/>
+  <line x1="493" y1="320" x2="517" y2="320" class="wire"/>
+  <line x1="497" y1="325" x2="513" y2="325" class="wire"/>
+  <line x1="501" y1="330" x2="509" y2="330" class="wire"/>
+
+  <!-- Pin 5 CTL bypass -->
+  <polyline points="365,286 404,286 404,302" class="wire"/>
+  <line x1="392" y1="302" x2="416" y2="302" class="wire"/>
+  <line x1="392" y1="309" x2="416" y2="309" class="wire"/>
+  <text x="421" y="310" class="note">0.01 μF</text>
+  <line x1="404" y1="309" x2="404" y2="322" class="wire"/>
+  <line x1="395" y1="322" x2="413" y2="322" class="wire"/>
+  <line x1="398" y1="326" x2="410" y2="326" class="wire"/>
+
+  <text x="340" y="360" text-anchor="middle" class="note">注：THR(6) 与 DIS(7) 短接至 R、C 公共节点，RST(4) 与 VCC(8) 接 +5 V</text>
+</svg>

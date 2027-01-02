@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 390" width="680" height="390">
+  <rect width="680" height="390" rx="14" fill="#ffffff"/>
+  <style>text{font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;fill:#172335;}.lbl{font-size:15px;font-weight:700;}.pin{font-size:12px;font-weight:600;fill:#2b3f54;}.note{font-size:12px;fill:#475a6e;}.title{font-size:16px;font-weight:800;fill:#0b6454;}.gate{fill:#f7fbfa;stroke:#172335;stroke-width:2;}.ic{fill:#f8fbfd;stroke:#172335;stroke-width:2.2;}.wire{fill:none;stroke:#172335;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}.dot{fill:#172335;}</style>
+  <text x="340" y="28" text-anchor="middle" class="title">图 A-2　555 多谐振荡器（RA = 15 kΩ，RB = 10 kΩ，C = 0.1 μF）</text>
+
+  <!-- VCC rail -->
+  <line x1="200" y1="62" x2="535" y2="62" class="wire"/>
+  <text x="546" y="67" class="lbl">+5 V (VCC)</text>
+
+  <!-- 555 IC box -->
+  <rect x="210" y="96" width="150" height="210" rx="7" class="ic"/>
+  <text x="285" y="122" text-anchor="middle" class="lbl">555 定时器</text>
+
+  <!-- Left pins -->
+  <text x="220" y="146" class="pin">1 GND</text>
+  <text x="220" y="196" class="pin">2 TRIG</text>
+  <text x="220" y="246" class="pin">3 OUT</text>
+  <text x="220" y="290" class="pin">4 RST</text>
+
+  <!-- Right pins -->
+  <text x="350" y="146" text-anchor="end" class="pin">VCC 8</text>
+  <text x="350" y="196" text-anchor="end" class="pin">DIS 7</text>
+  <text x="350" y="246" text-anchor="end" class="pin">THR 6</text>
+  <text x="350" y="290" text-anchor="end" class="pin">CTL 5</text>
+
+  <!-- Pin 8 to VCC -->
+  <polyline points="360,142 396,142 396,62" class="wire"/>
+  <circle cx="396" cy="62" r="3.2" class="dot"/>
+
+  <!-- Pin 4 to VCC -->
+  <polyline points="210,286 156,286 156,62 200,62" class="wire"/>
+  <text x="148" y="280" text-anchor="end" class="note">+5V</text>
+
+  <!-- Pin 1 GND -->
+  <polyline points="210,142 178,142 178,164" class="wire"/>
+  <line x1="166" y1="164" x2="190" y2="164" class="wire"/>
+  <line x1="170" y1="169" x2="186" y2="169" class="wire"/>
+  <line x1="174" y1="174" x2="182" y2="174" class="wire"/>
+
+  <!-- Pin 3 OUT -->
+  <line x1="210" y1="242" x2="78" y2="242" class="wire"/>
+  <text x="48" y="247" class="lbl">uO</text>
+
+  <!-- RC ladder at x=500 -->
+  <line x1="500" y1="62" x2="500" y2="96" class="wire"/>
+  <circle cx="500" cy="62" r="3.2" class="dot"/>
+  <!-- RA -->
+  <rect x="489" y="96" width="22" height="52" class="gate"/>
+  <text x="520" y="127" class="pin">RA = 15 kΩ</text>
+  <line x1="500" y1="148" x2="500" y2="192" class="wire"/>
+  <!-- DIS(7) to node between RA and RB -->
+  <line x1="360" y1="192" x2="500" y2="192" class="wire"/>
+  <circle cx="500" cy="192" r="3.2" class="dot"/>
+  <!-- RB -->
+  <rect x="489" y="198" width="22" height="52" class="gate"/>
+  <text x="520" y="229" class="pin">RB = 10 kΩ</text>
+  <line x1="500" y1="192" x2="500" y2="198" class="wire"/>
+  <line x1="500" y1="250" x2="500" y2="274" class="wire"/>
+  <!-- THR(6) to node between RB and C -->
+  <polyline points="360,242 448,242 448,274 500,274" class="wire"/>
+  <circle cx="500" cy="274" r="3.2" class="dot"/>
+  <circle cx="448" cy="274" r="3.2" class="dot"/>
+  <!-- TRIG(2) shorted to THR(6) via bottom bus -->
+  <polyline points="210,192 126,192 126,332 448,332 448,274" class="wire"/>
+
+  <!-- C -->
+  <line x1="500" y1="274" x2="500" y2="298" class="wire"/>
+  <line x1="484" y1="298" x2="516" y2="298" class="wire"/>
+  <line x1="484" y1="307" x2="516" y2="307" class="wire"/>
+  <text x="524" y="308" class="pin">C = 0.1 μF</text>
+  <line x1="500" y1="307" x2="500" y2="342" class="wire"/>
+  <line x1="488" y1="342" x2="512" y2="342" class="wire"/>
+  <line x1="492" y1="347" x2="508" y2="347" class="wire"/>
+  <line x1="496" y1="352" x2="504" y2="352" class="wire"/>
+
+  <!-- Pin 5 CTL bypass C -->
+  <polyline points="360,286 398,286 398,302" class="wire"/>
+  <line x1="386" y1="302" x2="410" y2="302" class="wire"/>
+  <line x1="386" y1="309" x2="410" y2="309" class="wire"/>
+  <text x="415" y="310" class="note">0.01 μF</text>
+  <line x1="398" y1="309" x2="398" y2="322" class="wire"/>
+  <line x1="389" y1="322" x2="407" y2="322" class="wire"/>
+  <line x1="392" y1="326" x2="404" y2="326" class="wire"/>
+
+  <text x="340" y="376" text-anchor="middle" class="note">注：THR(6) 与 TRIG(2) 短接，RST(4) 与 VCC(8) 接 +5 V</text>
+</svg>

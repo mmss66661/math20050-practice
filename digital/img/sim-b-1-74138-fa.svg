@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 350" width="680" height="350">
+  <rect width="680" height="350" rx="14" fill="#ffffff"/>
+  <style>text{font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;fill:#172335;}.lbl{font-size:15px;font-weight:700;}.pin{font-size:12px;font-weight:600;fill:#2b3f54;}.note{font-size:12px;fill:#475a6e;}.title{font-size:16px;font-weight:800;fill:#0b6454;}.gate{fill:#f7fbfa;stroke:#172335;stroke-width:2;}.ic{fill:#f8fbfd;stroke:#172335;stroke-width:2.2;}.wire{fill:none;stroke:#172335;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}.dot{fill:#172335;}</style>
+  <defs>
+    <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#172335"/>
+    </marker>
+  </defs>
+  <text x="340" y="28" text-anchor="middle" class="title">图 B-1　74LS138 与两只与非门构成的组合逻辑电路</text>
+
+  <!-- 74LS138 box -->
+  <rect x="195" y="68" width="160" height="224" rx="7" class="ic"/>
+  <text x="275" y="166" text-anchor="middle" class="lbl">74LS138</text>
+  <text x="275" y="188" text-anchor="middle" class="note">3 线—8 线译码器</text>
+  <text x="275" y="208" text-anchor="middle" class="note">（输出低有效）</text>
+
+  <!-- Left inputs -->
+  <line x1="88" y1="95" x2="191" y2="95" class="wire" marker-end="url(#arr2)"/>
+  <text x="64" y="100" class="lbl">A</text>
+  <text x="206" y="100" class="pin">A2</text>
+
+  <line x1="88" y1="132" x2="191" y2="132" class="wire" marker-end="url(#arr2)"/>
+  <text x="64" y="137" class="lbl">B</text>
+  <text x="206" y="137" class="pin">A1</text>
+
+  <line x1="88" y1="169" x2="191" y2="169" class="wire" marker-end="url(#arr2)"/>
+  <text x="58" y="174" class="lbl">Ci</text>
+  <text x="206" y="174" class="pin">A0</text>
+
+  <line x1="88" y1="210" x2="191" y2="210" class="wire" marker-end="url(#arr2)"/>
+  <text x="64" y="215" class="lbl">1</text>
+  <text x="206" y="215" class="pin">STA</text>
+
+  <line x1="88" y1="244" x2="184" y2="244" class="wire"/>
+  <circle cx="190" cy="244" r="5" class="gate"/>
+  <text x="206" y="249" class="pin">!STB</text>
+
+  <line x1="88" y1="274" x2="184" y2="274" class="wire"/>
+  <circle cx="190" cy="274" r="5" class="gate"/>
+  <text x="206" y="279" class="pin">!STC</text>
+  <line x1="88" y1="244" x2="88" y2="274" class="wire"/>
+  <text x="64" y="264" class="lbl">0</text>
+
+  <!-- Right outputs to NAND gates -->
+  <line x1="355" y1="130" x2="480" y2="130" class="wire" marker-end="url(#arr2)"/>
+  <text x="418" y="118" text-anchor="middle" class="pin">!Y1, !Y2, !Y4, !Y7</text>
+  <rect x="485" y="102" width="66" height="56" rx="5" class="gate"/>
+  <text x="518" y="136" text-anchor="middle" class="lbl">&amp;</text>
+  <circle cx="557" cy="130" r="5.5" class="gate"/>
+  <line x1="563" y1="130" x2="612" y2="130" class="wire" marker-end="url(#arr2)"/>
+  <text x="624" y="135" class="lbl">F1</text>
+
+  <line x1="355" y1="226" x2="480" y2="226" class="wire" marker-end="url(#arr2)"/>
+  <text x="418" y="214" text-anchor="middle" class="pin">!Y3, !Y5, !Y6, !Y7</text>
+  <rect x="485" y="198" width="66" height="56" rx="5" class="gate"/>
+  <text x="518" y="232" text-anchor="middle" class="lbl">&amp;</text>
+  <circle cx="557" cy="226" r="5.5" class="gate"/>
+  <line x1="563" y1="226" x2="612" y2="226" class="wire" marker-end="url(#arr2)"/>
+  <text x="624" y="231" class="lbl">F2</text>
+
+  <text x="340" y="328" text-anchor="middle" class="note">注：地址端 A2A1A0 = ABCi，使能 STA=1、!STB=!STC=0，输出经两只 4 输入与非门汇总</text>
+</svg>

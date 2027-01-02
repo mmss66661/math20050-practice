@@ -11,6 +11,7 @@
   const PAGE_SIZE = 12;
 
   const baseBank = window.DIGITAL_BANK;
+  const simExams = window.DIGITAL_SIM_EXAMS || { papers: [], questions: [] };
   const lectureGuide = window.DIGITAL_LECTURE;
   const lectureQuestions = window.DIGITAL_LECTURE_QUESTIONS || [];
   const legacyLessons = typeof lessons !== 'undefined' ? lessons : [];
@@ -55,6 +56,7 @@
   const chapters = baseBank.chapters;
   const chaptersById = Object.fromEntries(chapters.map(c => [c.id, c]));
   const papers = [
+    ...simExams.papers,
     ...baseBank.papers,
     {
       id: 'lecture',
@@ -81,6 +83,7 @@
 
   const allQuestions = [
     ...baseBank.questions,
+    ...simExams.questions,
     ...lectureQuestions,
     ...originalQuestions,
   ];
@@ -88,7 +91,7 @@
 
   const SOURCE_GROUP_LABELS = {
     past: '历年真题 (10 套)',
-    mock: '全真模拟卷 (A/B)',
+    mock: '全真模拟与测试卷 (7 套)',
     lecture: '考前重点特训',
     homework: '教材重点作业',
     variants: '专项变式题',
@@ -624,7 +627,7 @@
         <div>
           <span class="eyebrow">重庆大学 · 微电子与通信工程学院</span>
           <h1>数字电子技术<span>期末全量刷题站</span></h1>
-          <p>融合 2013–2023 年 <strong>10 套不重合历年真题</strong>、<strong>2 套 100 分冲刺模拟卷</strong>、<strong>49 道阎石第 6 版教材作业</strong>与<strong>期末考前重点特训</strong>，配套 80+ 高清真题电路图（支持点击放大）。</p>
+          <p>融合 2013–2023 年 <strong>10 套不重合历年真题</strong>、<strong>7 套 100 分全真模拟卷（含期末模拟测试题 A–E）</strong>、<strong>49 道阎石第 6 版教材作业</strong>与<strong>期末考前重点特训</strong>，配套 85+ 高清电路图（支持点击放大）。</p>
           <div class="button-row">
             ${lnk(remembered ? '继续上次刷题 →' : '开始刷历年真题 →', startRoute, 'primary')}
             ${lnk('120 分钟全真模拟', 'papers', 'secondary')}
@@ -669,7 +672,7 @@
       <div class="section-heading"><h2>按章节刷题</h2><p>点击任意章节进入该章真题、教材作业与重点特训混合练习</p></div>
       <section class="chapter-grid">${chapCards}</section>
 
-      <div class="section-heading"><h2>100 分全真冲刺模拟卷（120 分钟）</h2><p>严格按重学真实卷面 10 单选 + 7 组大题编排</p></div>
+      <div class="section-heading"><h2>100 分全真模拟与测试卷（7 套 · 各 120 分钟）</h2><p>包含 5 套期末模拟测试题 A–E（全考点无死角覆盖）与 2 套高频/压轴冲刺卷</p></div>
       <section class="paper-grid">
         ${mockPapers.map(renderPaperCard).join('')}
       </section>
@@ -716,7 +719,7 @@
         <h1>真题试卷与 120 分钟限时模拟</h1>
         <p>单选与判断题交卷自动判分，填空、简答与综合大题交卷后展开高清电路图解析按给分点自评。建议不带计算器练习，模拟真实考场环境。</p>
       </header>
-      <div class="section-heading"><h2>全真冲刺模拟卷（2 套 · 各 100 分）</h2><p>模拟卷 A 保底 85+，模拟卷 B 易错压轴冲刺 95+</p></div>
+      <div class="section-heading"><h2>全真模拟与测试卷（7 套 · 各 100 分）</h2><p>期末模拟测试题 A–E 全考点闭环覆盖，另附保底 85+ / 压轴 95+ 两套冲刺卷</p></div>
       <section class="paper-grid">${mockList.map(renderPaperCard).join('')}</section>
       <div class="section-heading"><h2>重庆大学历年期末真题（10 套 · 2013–2023）</h2><p>原档缺答案卷均已补全详解，原解错漏均已订正</p></div>
       <section class="paper-grid">${pastList.map(renderPaperCard).join('')}</section>
